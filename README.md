@@ -1,3 +1,9 @@
+# EasyRPG Player "fork" but not really for NDS!!!
+> This is ACTIVELY in work, and you may just not use code when it doesn't come from a branch that has "stable".
+> If you are not NDS/NDSL but a 3DS gamer, then don't use this.
+> And that's kinda all.
+> am alone.
+
 # EasyRPG Player
 
 EasyRPG Player is a game interpreter to play RPG Maker 2000, 2003 and EasyRPG
