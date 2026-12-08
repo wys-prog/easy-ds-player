@@ -20,6 +20,8 @@
 #include "bitmap.h"
 #include "player.h"
 
+#include "platform/nds/cached.hpp"
+
 #if USE_SDL==3
 #  include "platform/sdl/sdl3_ui.h"
 #elif USE_SDL==2
@@ -30,6 +32,8 @@
 #  include "platform/libretro/ui.h"
 #elif defined(__3DS__)
 #  include "platform/3ds/ui.h"
+#elif defined(__NDS__)
+#	 include "platform/nds/ui.hpp"
 #elif defined(__vita__)
 #  include "platform/psvita/ui.h"
 #elif defined(__SWITCH__)
@@ -52,14 +56,14 @@ std::shared_ptr<BaseUi> BaseUi::CreateUi(long width, long height, const Game_Con
 #endif
 }
 
-BaseUi::BaseUi(const Game_Config& cfg)
-{
+BaseUi::BaseUi(const Game_Config& cfg) {
 	keys.reset();
 
-	vcfg = cfg.video;
+	*(vcfg.load()) = cfg.video;
 
-	auto fps_limit = vcfg.fps_limit.Get();
+	auto fps_limit = vcfg.readOrDefault().fps_limit.Get();
 	frame_limit = (fps_limit == 0 ? Game_Clock::duration(0) : Game_Clock::TimeStepFromFps(fps_limit));
+	vcfg.store();
 }
 
 BitmapRef BaseUi::CaptureScreen() {
@@ -73,11 +77,14 @@ void BaseUi::CleanDisplay() {
 }
 
 void BaseUi::SetGameResolution(ConfigEnum::GameResolution resolution) {
-	vcfg.game_resolution.Set(resolution);
+	auto tmp = vcfg.temp();
+	if (tmp.data) {
+		tmp.data->game_resolution.Set(resolution);
+	}
 }
 
-Game_ConfigVideo BaseUi::GetConfig() const {
-	Game_ConfigVideo cfg = vcfg;
+NinDS::Stored<Game_ConfigVideo> BaseUi::GetConfig() const {
+	Game_ConfigVideo cfg = vcfg.readOrDefault();
 
 	cfg.Hide();
 

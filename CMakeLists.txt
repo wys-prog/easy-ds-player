@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.18...3.31 FATAL_ERROR)
 project(EasyRPG_Player VERSION 0.8.1.1
 	DESCRIPTION "Interpreter for RPG Maker 2000/2003 games"
 	HOMEPAGE_URL "https://easyrpg.org"
-	LANGUAGES CXX)
+	LANGUAGES CXX C ASM)
 
 # Extra CMake Module files
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/builds/cmake/Modules")
@@ -554,6 +554,8 @@ set_property(SOURCE src/version.cpp PROPERTY COMPILE_DEFINITIONS
 # Platform setup
 if(NINTENDO_3DS)
 	set(PLAYER_TARGET_PLATFORM "3ds" CACHE STRING "Platform to compile for.")
+elseif(NINTENDO_DS)
+	set(PLAYER_TARGET_PLATFORM "nds" CACHE STRING "Platform to compile for.")
 elseif(NINTENDO_SWITCH)
 	set(PLAYER_TARGET_PLATFORM "switch" CACHE STRING "Platform to compile for.")
 elseif(VITA)
@@ -663,29 +665,45 @@ elseif(PLAYER_TARGET_PLATFORM STREQUAL "3ds")
 	# generate gfx assets
 	enable_language(ASM)
 	ctr_add_graphics_target(keyboard IMAGE
-		INPUTS ${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/keyboard.png
-		OPTIONS -f rgba)
+	INPUTS ${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/keyboard.png
+	OPTIONS -f rgba)
 	ctr_add_graphics_target(battery ATLAS
-		INPUTS
-			${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/empty.png
-			${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/1bar.png
-			${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/2bars.png
-			${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/3bars.png
-			${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/4bars.png
-			${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/full.png
-			${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/adapter.png
-		OPTIONS -f rgba)
+	INPUTS
+	${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/empty.png
+	${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/1bar.png
+	${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/2bars.png
+	${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/3bars.png
+	${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/4bars.png
+	${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/full.png
+	${CMAKE_CURRENT_SOURCE_DIR}/resources/3ds/battery/adapter.png
+	OPTIONS -f rgba)
 	dkp_add_embedded_binary_library(3ds-assets keyboard battery)
 	target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 	target_sources(${PROJECT_NAME} INTERFACE
-		$<TARGET_OBJECTS:3ds-assets> PRIVATE
-		src/platform/3ds/audio.cpp
-		src/platform/3ds/audio.h
-		src/platform/3ds/clock.h
-		src/platform/3ds/input_buttons.cpp
-		src/platform/3ds/ui.cpp
-		src/platform/3ds/ui.h)
+	$<TARGET_OBJECTS:3ds-assets> PRIVATE
+	src/platform/3ds/audio.cpp
+	src/platform/3ds/audio.h
+	src/platform/3ds/clock.h
+	src/platform/3ds/input_buttons.cpp
+	src/platform/3ds/ui.cpp
+	src/platform/3ds/ui.h)
 	target_link_libraries(${PROJECT_NAME} 3ds-assets)
+elseif(PLAYER_TARGET_PLATFORM STREQUAL "nds")
+	target_compile_definitions(${PROJECT_NAME} PUBLIC PLAYER_NINTENDODS)
+	target_compile_options(${PROJECT_NAME} PUBLIC 
+		-march=armv5te -mtune=arm946e-s
+		-D__NDS__ -DARM9 -Wall	-Os
+		-specs=/opt/devkitpro/calico/share/ds9.specs
+	)
+
+	target_include_directories(
+		/opt/devkitpro/libnds/include
+		/opt/devkitpro/calico/include
+	)
+
+	target_sources(${PROJECT_NAME} PUBLIC
+		src/platform/nds/
+	)
 elseif(PLAYER_TARGET_PLATFORM STREQUAL "psvita")
 	include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
 	target_compile_definitions(${PROJECT_NAME} PUBLIC PLAYER_UI=Psp2Ui)

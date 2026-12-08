@@ -24,7 +24,7 @@
 
 #if defined(__3DS__)
 #include "platform/3ds/clock.h"
-using Platform_Clock = CtrClock;
+using Platform_Clock = CtrClock;;
 #elif defined(__wii__)
 #include "platform/wii/clock.h"
 using Platform_Clock = WiiClock;
