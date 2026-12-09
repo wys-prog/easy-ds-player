@@ -95,6 +95,12 @@
 #include "exe_reader.h"
 #endif
 
+#ifdef __NDS__
+#include "platform/nds/cached.hpp"
+#endif // __NDS__??
+
+#include "platform/compat/compat.hpp"
+
 using namespace std::chrono_literals;
 
 namespace Player {
@@ -133,8 +139,8 @@ namespace Player {
 	std::string record_input_path;
 	std::string command_line;
 	int rng_seed = -1;
-	Game_ConfigPlayer player_config;
-	Game_ConfigGame game_config;
+	common::Storage<Game_ConfigPlayer> player_config;
+	common::Storage<Game_ConfigGame> game_config;
 #ifdef EMSCRIPTEN
 	std::string emscripten_game_name;
 #endif
@@ -195,7 +201,11 @@ void Player::Init(std::vector<std::string> args) {
 	DisplayUi.reset();
 
 	if(! DisplayUi) {
-		DisplayUi = BaseUi::CreateUi(Player::screen_width, Player::screen_height, cfg);
+#ifdef __NDS__
+	DisplayUi = BaseUi::CreateUi(256, 192, cfg);
+#else
+	DisplayUi = BaseUi::CreateUi(Player::screen_width, Player::screen_height, cfg);
+#endif // __NDS__?
 	}
 
 	Input::Init(cfg.input, replay_input_path, record_input_path);
@@ -274,9 +284,12 @@ void Player::MainLoop() {
 		return;
 	}
 
-	if (Player::player_config.automatic_screenshots.Get() && FileFinder::Game()) {
+	/** Using this would reduce the amount of calls! Even two is too much, when you can have just one! */
+	auto confignow = Player::player_config.read();
+
+	if (confignow.automatic_screenshots.Get() && FileFinder::Game()) {
 		auto diff = std::chrono::duration_cast<std::chrono::seconds>(Game_Clock::now() - last_auto_screenshot);
-		if (diff.count() >= Player::player_config.automatic_screenshots_interval.Get()) {
+		if (diff.count() >= confignow.automatic_screenshots_interval.Get()) {
 			last_auto_screenshot = Game_Clock::now();
 			Output::TakeScreenshot(true);
 		}
@@ -407,7 +420,7 @@ int Player::GetFrames() {
 }
 
 void Player::Exit() {
-	if (player_config.settings_autosave.Get()) {
+	if (player_config.read().settings_autosave.Get()) {
 		Scene_Settings::SaveConfig(true);
 	}
 
@@ -763,7 +776,8 @@ void Player::CreateGameObjects() {
 		exfont_stream = FileFinder::OpenImage(".", "ExFont");
 	}
 
-	int& engine = game_config.engine;
+	auto config = game_config.read();
+	int& engine = config.engine;
 
 #ifndef EMSCRIPTEN
 	// Attempt reading ExFont and version information from RPG_RT.exe (not supported on Emscripten)
@@ -779,8 +793,8 @@ void Player::CreateGameObjects() {
 			version_info.Print();
 			bool is_patch_maniac;
 			engine = version_info.GetEngineType(is_patch_maniac);
-			if (!game_config.patch_override) {
-				game_config.patch_maniac.Set(is_patch_maniac);
+			if (!config.patch_override) {
+				config.patch_maniac.Set(is_patch_maniac);
 			}
 		}
 
@@ -819,27 +833,28 @@ void Player::CreateGameObjects() {
 	Output::Debug("Engine configured as: 2k={} 2k3={} MajorUpdated={} Eng={}", Player::IsRPG2k(), Player::IsRPG2k3(), Player::IsMajorUpdatedVersion(), Player::IsEnglish());
 
 	Main_Data::filefinder_rtp = std::make_unique<FileFinder_RTP>(no_rtp_flag, no_rtp_warning_flag, rtp_path);
+	auto configref = game_config.ref();
 
-	if (!game_config.patch_override) {
+	if (!config.patch_override) {
 		if (!FileFinder::Game().FindFile("harmony.dll").empty()) {
-			game_config.patch_key_patch.Set(true);
+			config.patch_key_patch.Set(true);
 		}
 
 		if (!FileFinder::Game().FindFile("dynloader.dll").empty()) {
-			game_config.patch_dynrpg.Set(true);
+			config.patch_dynrpg.Set(true);
 			Output::Debug("This game uses DynRPG. Depending on the plugins used it will not run properly.");
 		}
 
 		if (!FileFinder::Game().FindFile("accord.dll").empty()) {
-			game_config.patch_maniac.Set(true);
+			config.patch_maniac.Set(true);
 		}
 
 		if (!FileFinder::Game().FindFile(DESTINY_DLL).empty()) {
-			game_config.patch_destiny.Set(true);
+			config.patch_destiny.Set(true);
 		}
 	}
 
-	game_config.PrintActivePatches();
+	config.PrintActivePatches();
 
 	ResetGameObjects();
 

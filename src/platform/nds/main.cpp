@@ -3,10 +3,15 @@
 
 #include "sys.h"
 
-int main (void) {
+#include "player.h"
+
+int main () {
   consoleDemoInit();
   
   if (! fatInitDefault()) crash("cannot init libfat!");
 
-  return 0;
+  Player::Init({});
+  Player::Run();
+
+  return Player::exit_code;
 }

@@ -4,9 +4,6 @@
 
 namespace NinDS {
   template <typename T>
-  struct TempStorage;
-
-  template <typename T>
   class Stored {
   private:
     const char* mypnam;
@@ -82,7 +79,7 @@ namespace NinDS {
       fclose(fbuff);
     }
 
-    constexpr auto filename (void) { return this->mypnam; }
+    auto filename (void) const { return this->mypnam; }
 
     void filename (const char* nam) {
       this->mypname = nam;
@@ -97,21 +94,21 @@ namespace NinDS {
       remove(mypnam);
     }
 
-    TempStorage<T> temp() const {
-      return TempStorage(*this);
-    }
-  };
-
-  template <typename T>
-  struct TempStorage {
-    T* data = nullptr;
-
-    TempStorage (const Stored<T>& stored) {
-      data = stored.load();
+    /** @brief Prefer this for scoped access. You may use it in enclosed scopes too, in order to leave more space! */
+    T read (void) {
+      T temporal{};
+      FILE* fbuff = fopen(mypname, "rb");
+      fread(&temporal, sizeof(temporal), 1, fbuff);
+      fclose(fbuff);
+      return temporal;
     }
 
-    ~TempStorage (void) {
-      stored.store();
+    T readConst (void) const {
+      T temporal{};
+      FILE* fbuff = fopen(mypname, "rb");
+      fread(&temporal, sizeof(temporal), 1, fbuff);
+      fclose(fbuff);
+      return temporal;
     }
   };
 }
