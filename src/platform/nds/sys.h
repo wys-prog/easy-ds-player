@@ -1,7 +1,7 @@
 /**
  * wyswys
  * 
- * east-ds-player -- A free and open source project that targets supporting EasyRPG-Player on Nintendo DS.
+ * easy-ds-player -- A free and open source project that targets supporting EasyRPG-Player on Nintendo DS.
  * 
  * You may not use this file without specifying that sources from wys-prog, and may refer him.
  * A minimal reference would be Github username (wys-prog), but using his Github page is much more
