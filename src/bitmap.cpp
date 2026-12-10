@@ -15,6 +15,8 @@
  * along with EasyRPG Player. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#ifndef __NDS__
+
 // Headers
 #include <cmath>
 #include <cstdlib>
@@ -1306,3 +1308,4 @@ void Bitmap::EdgeMirrorBlit(int x, int y, Bitmap const& src, Rect const& src_rec
 	}
 }
 
+#endif // __NDS__??
