@@ -21,6 +21,10 @@
 
 #include "player.h"
 
+#pragma message ("NDS BUILD (gen main)")
+
+int main (void) ITCM_CODE;
+
 int main () {
   consoleDemoInit();
   

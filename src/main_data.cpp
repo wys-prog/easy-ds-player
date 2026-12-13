@@ -25,10 +25,13 @@
 #include "game_system.h"
 #include "game_actors.h"
 #include "game_party.h"
-#include "game_enemyparty.h"
+#ifndef __NDS__
 #include "game_dynrpg.h"
+#endif
 #include "game_ineluki.h"
 #include "game_player.h"
+#include "game_enemyparty.h"
+#include "game_enemy.h"
 #include "game_screen.h"
 #include "game_pictures.h"
 #include "game_map.h"
@@ -72,7 +75,9 @@ namespace Main_Data {
 	std::unique_ptr<Game_EnemyParty> game_enemyparty;
 	std::unique_ptr<Game_Targets> game_targets;
 	std::unique_ptr<Game_Quit> game_quit;
+#ifndef __NDS__
 	std::unique_ptr<Game_DynRpg> game_dynrpg;
+#endif
 	std::unique_ptr<Game_Ineluki> game_ineluki;
 	std::unique_ptr<Game_Destiny> game_destiny;
 	bool global_save_opened = false;
@@ -129,7 +134,9 @@ void Main_Data::Cleanup() {
 	game_targets.reset();
 	game_quit.reset();
 	game_system.reset();
+#ifndef __NDS__
 	game_dynrpg.reset();
+#endif
 	game_ineluki.reset();
 	game_destiny.reset();
 	global_save_opened = false;

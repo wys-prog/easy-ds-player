@@ -83,7 +83,7 @@ void Scene_Menu::CreateCommandWindow() {
 		command_options.push_back(Skill);
 		command_options.push_back(Equipment);
 		command_options.push_back(Save);
-		if (Player::player_config.settings_in_menu.Get()) {
+		if (Player::player_config.read().settings_in_menu.Get()) {
 			command_options.push_back(Settings);
 		}
 		if (Player::debug_flag) {
@@ -109,7 +109,7 @@ void Scene_Menu::CreateCommandWindow() {
 					break;
 				}
 		}
-		if (Player::player_config.settings_in_menu.Get()) {
+		if (Player::player_config.read().settings_in_menu.Get()) {
 			command_options.push_back(Settings);
 		}
 		if (Player::debug_flag) {

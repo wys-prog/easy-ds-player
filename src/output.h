@@ -188,7 +188,9 @@ namespace Output {
 
 template <typename FmtStr, typename... Args>
 inline void Output::Info(FmtStr&& fmtstr, Args&&... args) {
+#ifndef __NDS__ 
 	InfoStr(fmt::format(std::forward<FmtStr>(fmtstr), std::forward<Args>(args)...));
+#endif
 }
 
 template <typename FmtStr, typename... Args>
@@ -203,7 +205,9 @@ inline void Output::Warning(FmtStr&& fmtstr, Args&&... args) {
 
 template <typename FmtStr, typename... Args>
 inline void Output::Debug(FmtStr&& fmtstr, Args&&... args) {
+#ifndef __NDS__
 	DebugStr(fmt::format(std::forward<FmtStr>(fmtstr), std::forward<Args>(args)...));
+#endif
 }
 
 #endif

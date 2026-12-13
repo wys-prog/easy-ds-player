@@ -19,6 +19,14 @@
 
 #include <nds.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif // __cplusplus
+
 MK_NORETURN void crash (const char*) ITCM_CODE;
+
+#ifdef __cplusplus
+}
+#endif // __cplusplus
 
 #endif // _NDS_SYS_H_

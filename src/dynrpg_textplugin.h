@@ -15,6 +15,8 @@
  * along with EasyRPG Player. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#ifndef __NDS__
+
 #ifndef EP_DYNRPG_TEXTPLUGIN_H
 #define EP_DYNRPG_TEXTPLUGIN_H
 
@@ -32,5 +34,7 @@ namespace DynRpg {
 		std::vector<uint8_t> Save() override;
 	};
 }
+
+#endif
 
 #endif

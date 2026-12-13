@@ -373,11 +373,13 @@ void Scene::PushTitleScene(bool pop_stack_top) {
 		return;
 	}
 
+	auto translation = Player::translation.read();
 	if (!Player::startup_language.empty()) {
-		Player::translation.SelectLanguage(Player::startup_language);
-	} else if (Player::translation.HasTranslations()) {
-		if (Player::player_config.lang_select_on_start.Get() == ConfigEnum::StartupLangSelect::Always
-			|| (!FileFinder::HasSavegame() && Player::player_config.lang_select_on_start.Get() == ConfigEnum::StartupLangSelect::FirstStartup)) {
+		translation.SelectLanguage(Player::startup_language);
+	} else if (translation.HasTranslations()) {
+		auto player_config = Player::player_config.read();
+		if (player_config.lang_select_on_start.Get() == ConfigEnum::StartupLangSelect::Always
+			|| (!FileFinder::HasSavegame() && player_config.lang_select_on_start.Get() == ConfigEnum::StartupLangSelect::FirstStartup)) {
 			Scene::Push(std::make_shared<Scene_Language>(), pop_stack_top);
 			return;
 		}

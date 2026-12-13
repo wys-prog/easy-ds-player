@@ -56,7 +56,7 @@
 
 
 FilesystemView Tr::GetTranslationFilesystem() {
-	return Player::translation.GetRootTree();
+	return Player::translation.read().GetRootTree();
 }
 
 bool Tr::HasActiveTranslation() {
@@ -64,15 +64,15 @@ bool Tr::HasActiveTranslation() {
 }
 
 std::string Tr::GetCurrentTranslationId() {
-	return Player::translation.GetCurrentLanguage().lang_dir;
+	return Player::translation.read().GetCurrentLanguage().lang_dir;
 }
 
 std::string Tr::GetCurrentLanguageCode() {
-	return Player::translation.GetCurrentLanguage().lang_code;
+	return Player::translation.read().GetCurrentLanguage().lang_code;
 }
 
 FilesystemView Tr::GetCurrentTranslationFilesystem() {
-	return Player::translation.GetRootTree().Subtree(GetCurrentTranslationId());
+	return Player::translation.read().GetRootTree().Subtree(GetCurrentTranslationId());
 }
 
 void Translation::Reset()

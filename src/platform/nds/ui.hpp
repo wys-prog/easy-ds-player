@@ -25,7 +25,11 @@ namespace NinDS {
   private:
 
   public:
-    void UpdateDisplay (void) override;
+    NinUi(long int&, long int&, const Game_Config &cfg): BaseUi(cfg) {}
+
+    void UpdateDisplay (void) override {}
+
+    bool ProcessEvents (void) override { return false; }
 
     bool HandleErrorOutput(const std::string& msg) override {
       printf("err: %s", msg.c_str());

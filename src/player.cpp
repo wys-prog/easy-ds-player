@@ -86,6 +86,8 @@
 #include "message_overlay.h"
 #include "audio_midi.h"
 
+#include "platform/compat/special.h"
+
 #if defined(__ANDROID__) && !defined(USE_LIBRETRO)
 #include "platform/android/android.h"
 #endif
@@ -97,6 +99,7 @@
 
 #ifdef __NDS__
 #include "platform/nds/cached.hpp"
+#include <nds.h>
 #endif // __NDS__??
 
 #include "platform/compat/compat.hpp"
@@ -104,20 +107,20 @@
 using namespace std::chrono_literals;
 
 namespace Player {
-	int screen_width = SCREEN_TARGET_WIDTH;
-	int screen_height = SCREEN_TARGET_HEIGHT;
-	int menu_offset_x = (screen_width - MENU_WIDTH) / 2;
-	int menu_offset_y = (screen_height - MENU_HEIGHT) / 2;
-	int message_box_offset_x = (screen_width - MENU_WIDTH) / 2;
+	unsigned short screen_width = SCREEN_TARGET_WIDTH;
+	unsigned short screen_height = SCREEN_TARGET_HEIGHT;
+	unsigned short menu_offset_x = (screen_width - MENU_WIDTH) / 2;
+	unsigned short menu_offset_y = (screen_height - MENU_HEIGHT) / 2;
+	unsigned short message_box_offset_x = (screen_width - MENU_WIDTH) / 2;
 	bool has_custom_resolution = false;
 	int exit_code = EXIT_SUCCESS;
 	bool exit_flag = false;
 	bool reset_flag = false;
 	bool debug_flag;
-	bool hide_title_flag;
+	bool hide_title_flag; 
 	int load_game_id;
-	int party_x_position;
-	int party_y_position;
+	unsigned short party_x_position;
+	unsigned short party_y_position;
 	std::vector<int> party_members;
 	int start_map_id;
 	bool no_rtp_flag;
@@ -133,12 +136,12 @@ namespace Player {
 	std::shared_ptr<Meta> meta;
 	FileExtGuesser::RPG2KFileExtRemap fileext_map;
 	std::string startup_language;
-	Translation translation;
+	common::Storage<Translation> translation;
 	int frames;
 	std::string replay_input_path;
 	std::string record_input_path;
 	std::string command_line;
-	int rng_seed = -1;
+	int rng_seed  = -1;
 	common::Storage<Game_ConfigPlayer> player_config;
 	common::Storage<Game_ConfigGame> game_config;
 #ifdef EMSCRIPTEN
@@ -157,6 +160,8 @@ namespace {
 	FileRequestBinding save_request_id;
 	FileRequestBinding map_request_id;
 }
+
+void Player::Init(std::vector<std::string> args) WELL_PLACED_FUNC;
 
 void Player::Init(std::vector<std::string> args) {
 	lcf::LogHandler::SetHandler([](lcf::LogHandler::Level level, std::string_view message, lcf::LogHandler::UserData) {
@@ -215,6 +220,8 @@ void Player::Init(std::vector<std::string> args) {
 
 	last_auto_screenshot = Game_Clock::now();
 }
+
+void Player::Run() WELL_PLACED_FUNC;
 
 void Player::Run() {
 	Instrumentation::Init("EasyRPG-Player");
@@ -722,7 +729,8 @@ void Player::CreateGameObjects() {
 	FileFinder::SetGameFilesystem(HookFilesystem::Detect(FileFinder::Game()));
 
 	// Check for translation-related directories and load language names.
-	translation.InitTranslations();
+#pragma message("wyswys: Shall yo really put dat in a file???")
+	translation.read().InitTranslations();
 
 	std::string game_path = FileFinder::GetFullFilesystemPath(FileFinder::Game());
 	std::string save_path = FileFinder::GetFullFilesystemPath(FileFinder::Save());
@@ -833,7 +841,7 @@ void Player::CreateGameObjects() {
 	Output::Debug("Engine configured as: 2k={} 2k3={} MajorUpdated={} Eng={}", Player::IsRPG2k(), Player::IsRPG2k3(), Player::IsMajorUpdatedVersion(), Player::IsEnglish());
 
 	Main_Data::filefinder_rtp = std::make_unique<FileFinder_RTP>(no_rtp_flag, no_rtp_warning_flag, rtp_path);
-	auto configref = game_config.ref();
+	auto& configref = *game_config.load();
 
 	if (!config.patch_override) {
 		if (!FileFinder::Game().FindFile("harmony.dll").empty()) {
@@ -933,7 +941,7 @@ void Player::ResetGameObjects() {
 
 	auto min_var = lcf::Data::system.easyrpg_variable_min_value;
 	if (min_var == 0) {
-		if ((Player::game_config.patch_maniac.Get() & 1) == 1) {
+		if ((Player::game_config.read().patch_maniac.Get() & 1) == 1) {
 			min_var = std::numeric_limits<Game_Variables::Var_t>::min();
 		} else {
 			min_var = Player::IsRPG2k3() ? Game_Variables::min_2k3 : Game_Variables::min_2k;
@@ -941,7 +949,7 @@ void Player::ResetGameObjects() {
 	}
 	auto max_var = lcf::Data::system.easyrpg_variable_max_value;
 	if (max_var == 0) {
-		if ((Player::game_config.patch_maniac.Get() & 1) == 1) {
+		if ((Player::game_config.read().patch_maniac.Get() & 1) == 1) {
 			max_var = std::numeric_limits<Game_Variables::Var_t>::max();
 		} else {
 			max_var = Player::IsRPG2k3() ? Game_Variables::max_2k3 : Game_Variables::max_2k;
@@ -970,7 +978,9 @@ void Player::ResetGameObjects() {
 	Main_Data::game_quit = std::make_unique<Game_Quit>();
 	Main_Data::game_switches_global = std::make_unique<Game_Switches>();
 	Main_Data::game_variables_global = std::make_unique<Game_Variables>(min_var, max_var);
+#ifndef __NDS__
 	Main_Data::game_dynrpg = std::make_unique<Game_DynRpg>();
+#endif
 	Main_Data::game_ineluki = std::make_unique<Game_Ineluki>();
 	Main_Data::game_destiny = std::make_unique<Game_Destiny>();
 

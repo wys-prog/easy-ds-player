@@ -33,6 +33,7 @@
 #include "lcf/rpg/eventcommand.h"
 #include "lcf/rpg/treemap.h"
 #include "lcf/rpg/database.h"
+#include "lcf/rpg/stringvariable.h"
 
 namespace lcf {
 

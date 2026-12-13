@@ -310,7 +310,9 @@ protected:
 	void ForegroundTextPush(PendingMessage pm);
 	void EndEventProcessing();
 
+#ifndef __NDS__
 	std::optional<bool> HandleDynRpgScript(const lcf::rpg::EventCommand& com);
+#endif
 	std::optional<bool> HandleDestinyScript(const lcf::rpg::EventCommand& com);
 
 	FileRequestBinding request_id;

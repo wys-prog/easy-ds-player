@@ -15,6 +15,8 @@
  * along with EasyRPG Player. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#ifndef __NDS__
+
 // Headers
 #include "game_dynrpg.h"
 #include "filefinder.h"
@@ -517,3 +519,6 @@ void Game_DynRpg::Update() {
 		plugin->Update();
 	}
 }
+#else
+#pragma message ("DynRPG is disabled on NDS!!")
+#endif 

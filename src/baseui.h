@@ -392,14 +392,14 @@ inline std::array<Input::TouchInput, 5>& BaseUi::GetTouchInput() {
 }
 
 inline bool BaseUi::RenderFps() const {
-	auto tmp = vcfg.temp();
-	return tmp.data->fps.Get() == ConfigEnum::ShowFps::Overlay 
-	|| (IsFullscreen() && tmp.data->fps.Get() == ConfigEnum::ShowFps::ON);
+	auto tmp = vcfg.load();
+	return tmp->fps.Get() == ConfigEnum::ShowFps::Overlay 
+	|| (IsFullscreen() && tmp->fps.Get() == ConfigEnum::ShowFps::ON);
 }
 
 inline bool BaseUi::ShowFpsOnTitle() const {
-	auto tmp = vcfg.temp();
-	return tmp.data->fps.Get() == ConfigEnum::ShowFps::ON;
+	auto tmp = vcfg.load();
+	return tmp->fps.Get() == ConfigEnum::ShowFps::ON;
 }
 
 inline void BaseUi::ToggleShowFps() {
@@ -417,14 +417,14 @@ inline void BaseUi::ToggleShowFps() {
 }
 
 inline void BaseUi::SetShowFps(ConfigEnum::ShowFps fps) {
-	auto tmp = vcfg.temp();
-	tmp.data->fps.Set(fps);
+	auto tmp = vcfg.load();
+	tmp->fps.Set(fps);
 	original_fps_show_state = fps;
 }
 
 inline void BaseUi::SetPauseWhenFocusLost(bool value) {
-	auto tmp = vcfg.temp();
-	tmp.data->pause_when_focus_lost.Set(value);
+	auto tmp = vcfg.load();
+	tmp->pause_when_focus_lost.Set(value);
 }
 
 inline Game_Clock::duration BaseUi::GetFrameLimit() const {
@@ -432,8 +432,8 @@ inline Game_Clock::duration BaseUi::GetFrameLimit() const {
 }
 
 inline void BaseUi::SetFrameLimit(int fps_limit) {
-	auto tmp = vcfg.temp();
-	tmp.data->fps_limit.Set(fps_limit);
+	auto tmp = vcfg.load();
+	tmp->fps_limit.Set(fps_limit);
 
 	frame_limit = (fps_limit == 0 ? Game_Clock::duration(0) : Game_Clock::TimeStepFromFps(fps_limit));
 }

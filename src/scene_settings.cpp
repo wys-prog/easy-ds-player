@@ -71,7 +71,7 @@ void Scene_Settings::CreateMainWindow() {
 		{ Window_Settings::eSave,	"<Save Settings>"}
 	});
 
-	if (Player::translation.HasTranslations() && Scene::Peek()->type != Scene::Title && Scene::Peek()->type != Scene::LanguageMenu) {
+	if (Player::translation.read().HasTranslations() && Scene::Peek()->type != Scene::Title && Scene::Peek()->type != Scene::LanguageMenu) {
 		root_options.insert(root_options.begin() + 3, { Window_Settings::eLanguage, "Language" });
 	}
 
@@ -662,10 +662,10 @@ bool Scene_Settings::SaveConfig(bool silent) {
 	}
 
 	Game_Config cfg;
-	cfg.video = DisplayUi->GetConfig();
+	cfg.video = DisplayUi->GetConfig().read();
 	cfg.audio = Audio().GetConfig();
 	cfg.input = Input::GetInputSource()->GetConfig();
-	cfg.player = Player::player_config;
+	cfg.player = Player::player_config.read();
 
 	cfg.WriteToStream(cfg_out);
 

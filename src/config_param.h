@@ -39,6 +39,10 @@ namespace {
 		return std::to_string(i);
 	}
 
+	inline std::string ParamValueToString(unsigned i) {
+		return std::to_string(i);
+	}
+
 	inline std::string ParamValueToString(double d) {
 		return std::to_string(d);
 	}

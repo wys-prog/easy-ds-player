@@ -31,6 +31,8 @@
 #include <cstdint>
 #include <optional>
 
+#include "platform/compat/compat.hpp"
+
 /**
  * Player namespace.
  */
@@ -344,28 +346,28 @@ namespace Player {
 	extern bool hide_title_flag;
 
 	/** The width of the screen */
-	extern int screen_width;
+	extern unsigned short screen_width;
 
 	/** The height of the screen */
-	extern int screen_height;
+	extern unsigned short screen_height;
 
 	/** The X offset used to center UI in custom resolutions */
-	extern int menu_offset_x;
+	extern unsigned short menu_offset_x;
 
 	/** The Y offset used to center UI in custom resolutions */
-	extern int menu_offset_y;
+	extern unsigned short menu_offset_y;
 
 	/** The X offset used to center the MessageBox in custom resolutions */
-	extern int message_box_offset_x;
+	extern unsigned short message_box_offset_x;
 
 	/** Whether the game uses a custom WinW/WinH resolution */
 	extern bool has_custom_resolution;
 
 	/** Overwrite party x position */
-	extern int party_x_position;
+	extern unsigned short party_x_position;
 
 	/** Overwrite party y position */
-	extern int party_y_position;
+	extern unsigned short party_y_position;
 
 	/** Overwrite starting party members */
 	extern std::vector<int> party_members;
@@ -422,15 +424,15 @@ namespace Player {
 	extern std::string startup_language;
 
 	/** Translation manager, including list of languages and current translation. */
-	extern Translation translation;
+	extern common::Storage<Translation> translation;
 
 	/**
 	 * The engine game logic configuration
 	 */
-	extern Game_ConfigPlayer player_config;
+	extern common::Storage<Game_ConfigPlayer> player_config;
 
 	/** game specific configuration */
-	extern Game_ConfigGame game_config;
+	extern common::Storage<Game_ConfigGame> game_config;
 
 #ifdef EMSCRIPTEN
 	/** Name of game emscripten uses */
@@ -446,19 +448,19 @@ namespace Player {
 }
 
 inline bool Player::IsRPG2k() {
-	return (game_config.engine & EngineRpg2k) == EngineRpg2k;
+	return (game_config.read().engine & EngineRpg2k) == EngineRpg2k;
 }
 
 inline bool Player::IsRPG2k3() {
-	return (game_config.engine & EngineRpg2k3) == EngineRpg2k3;
+	return (game_config.read().engine & EngineRpg2k3) == EngineRpg2k3;
 }
 
 inline bool Player::IsRPG2kLegacy() {
-	return game_config.engine == EngineRpg2k;
+	return game_config.read().engine == EngineRpg2k;
 }
 
 inline bool Player::IsRPG2k3Legacy() {
-	return game_config.engine == EngineRpg2k3;
+	return game_config.read().engine == EngineRpg2k3;
 }
 
 inline bool Player::IsLegacy() {
@@ -466,11 +468,11 @@ inline bool Player::IsLegacy() {
 }
 
 inline bool Player::IsMajorUpdatedVersion() {
-	return (game_config.engine & EngineMajorUpdated) == EngineMajorUpdated;
+	return (game_config.read().engine & EngineMajorUpdated) == EngineMajorUpdated;
 }
 
 inline bool Player::IsEnglish() {
-	return (game_config.engine & EngineEnglish) == EngineEnglish;
+	return (game_config.read().engine & EngineEnglish) == EngineEnglish;
 }
 
 inline bool Player::IsRPG2kUpdated() {
@@ -495,7 +497,7 @@ inline bool Player::IsRPG2k3Commands() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_rpg2k3_cmds_on, &Flags::patch_rpg2k3_cmds_off))
 		return *f;
 #endif
-	return (IsRPG2k3() || game_config.patch_rpg2k3_commands.Get());
+	return (IsRPG2k3() || game_config.read().patch_rpg2k3_commands.Get());
 }
 
 inline bool Player::IsRPG2k3ECommands() {
@@ -504,7 +506,7 @@ inline bool Player::IsRPG2k3ECommands() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_rpg2k3_cmds_on, &Flags::patch_rpg2k3_cmds_off))
 		return *f;
 #endif
-	return (IsRPG2k3E() || game_config.patch_rpg2k3_commands.Get());
+	return (IsRPG2k3E() || game_config.read().patch_rpg2k3_commands.Get());
 }
 
 inline bool Player::IsPatchDynRpg() {
@@ -513,7 +515,7 @@ inline bool Player::IsPatchDynRpg() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_dynrpg_on, &Flags::patch_dynrpg_off))
 		return *f;
 #endif
-	return game_config.patch_dynrpg.Get();
+	return game_config.read().patch_dynrpg.Get();
 }
 
 inline bool Player::IsPatchManiac() {
@@ -522,7 +524,7 @@ inline bool Player::IsPatchManiac() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_maniac_on, &Flags::patch_maniac_off))
 		return *f;
 #endif
-	return game_config.patch_maniac.Get() > 0;
+	return game_config.read().patch_maniac.Get() > 0;
 }
 
 inline bool Player::IsPatchKeyPatch() {
@@ -531,7 +533,7 @@ inline bool Player::IsPatchKeyPatch() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_keypatch_on, &Flags::patch_keypatch_off))
 		return *f;
 #endif
-	return game_config.patch_key_patch.Get();
+	return game_config.read().patch_key_patch.Get();
 }
 
 inline bool Player::IsPatchDestiny() {
@@ -540,7 +542,7 @@ inline bool Player::IsPatchDestiny() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_destiny_on, &Flags::patch_destiny_off))
 		return *f;
 #endif
-	return game_config.patch_destiny.Get();
+	return game_config.read().patch_destiny.Get();
 }
 
 inline bool Player::IsPatchCommonThisEvent() {
@@ -549,7 +551,7 @@ inline bool Player::IsPatchCommonThisEvent() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_common_this_event_on, &Flags::patch_common_this_event_off))
 		return *f;
 #endif
-	return game_config.patch_common_this_event.Get();
+	return game_config.read().patch_common_this_event.Get();
 }
 
 inline bool Player::IsPatchUnlockPics() {
@@ -558,11 +560,11 @@ inline bool Player::IsPatchUnlockPics() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_unlock_pics_on, &Flags::patch_unlock_pics_off))
 		return *f;
 #endif
-	return game_config.patch_unlock_pics.Get();
+	return game_config.read().patch_unlock_pics.Get();
 }
 
 inline bool Player::HasEasyRpgExtensions() {
-	return game_config.patch_easyrpg.Get();
+	return game_config.read().patch_easyrpg.Get();
 }
 
 #ifdef ENABLE_DYNAMIC_INTERPRETER_CONFIG

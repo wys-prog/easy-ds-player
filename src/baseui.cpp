@@ -77,9 +77,9 @@ void BaseUi::CleanDisplay() {
 }
 
 void BaseUi::SetGameResolution(ConfigEnum::GameResolution resolution) {
-	auto tmp = vcfg.temp();
-	if (tmp.data) {
-		tmp.data->game_resolution.Set(resolution);
+	auto tmp = vcfg.load();
+	if (tmp) {
+		tmp->game_resolution.Set(resolution);
 	}
 }
 

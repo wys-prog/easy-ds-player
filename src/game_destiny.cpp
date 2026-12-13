@@ -130,7 +130,7 @@ void Game_Destiny::Initialize(
 
 	// TODO: Init File container
 	// TODO: Init ClientSocket container
-
+#ifndef __NDS__
 	// Debug
 	Output::Debug("[Destiny] Initialized");
 	Output::Debug("[Destiny] Language: {}", _decimalComma ? "Deutsch" : "English");
@@ -139,6 +139,7 @@ void Game_Destiny::Initialize(
 	Output::Debug("[Destiny] Floats: {}", floatSize);
 	Output::Debug("[Destiny] Strings: {}", stringSize);
 	Output::Debug("[Destiny] RPG Maker version: {}", _rm2k3 ? 2003 : 2000);
+#endif
 }
 
 void Game_Destiny::Terminate()

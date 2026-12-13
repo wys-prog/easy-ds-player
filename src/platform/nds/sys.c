@@ -18,6 +18,8 @@
 
 #include "sys.h"
 
+MK_NORETURN void crash (const char*) ITCM_CODE;
+
 void crash (const char* pms) {
   printf("error: %s", pms);
 

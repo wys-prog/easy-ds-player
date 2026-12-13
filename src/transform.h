@@ -28,10 +28,12 @@
  * of fixed point transforms and specific multiplication coordinate 
  */
 
+#pragma message ("NDS uses a `float` instead of a `double` for Transform.")
 
+using transforming_float_t = float;
 
 struct Transform {
-  double matrix[3][3];
+  transforming_float_t matrix[3][3];
 
   Transform() {
     matrix[0][0] = 1.0;
@@ -45,11 +47,11 @@ struct Transform {
     matrix[2][2] = 1.0;
   }
 
-  static inline Transform Rotation(double angle) {
+  static inline Transform Rotation(transforming_float_t angle) {
     Transform t;
 
-    double c = std::cos(angle);
-    double s = std::sin(angle);
+    transforming_float_t c = std::cos(angle);
+    transforming_float_t s = std::sin(angle);
 
     t.matrix[0][0] = c;
     t.matrix[0][1] = -s;
@@ -59,7 +61,7 @@ struct Transform {
     return t;
   }
 
-  static inline Transform Scale(double sx, double sy) {
+  static inline Transform Scale(transforming_float_t sx, transforming_float_t sy) {
     Transform t;
 
     t.matrix[0][0] = sx;
@@ -69,14 +71,14 @@ struct Transform {
   }
 
   static inline Transform Scale(int sx, int sy) {
-    return Scale(static_cast<double>(sx), static_cast<double>(sy));
+    return Scale(static_cast<transforming_float_t>(sx), static_cast<transforming_float_t>(sy));
   }
 
   static inline Transform Translation(int x, int y) {
     Transform t;
 
-    t.matrix[0][2] = static_cast<double>(x);
-    t.matrix[1][2] = static_cast<double>(y);
+    t.matrix[0][2] = static_cast<transforming_float_t>(x);
+    t.matrix[1][2] = static_cast<transforming_float_t>(y);
 
     return t;
   }
@@ -101,26 +103,26 @@ struct Transform {
   inline Transform Inverse() const {
     Transform result;
 
-    const double a = matrix[0][0];
-    const double b = matrix[0][1];
-    const double c = matrix[0][2];
+    const transforming_float_t a = matrix[0][0];
+    const transforming_float_t b = matrix[0][1];
+    const transforming_float_t c = matrix[0][2];
 
-    const double d = matrix[1][0];
-    const double e = matrix[1][1];
-    const double f = matrix[1][2];
+    const transforming_float_t d = matrix[1][0];
+    const transforming_float_t e = matrix[1][1];
+    const transforming_float_t f = matrix[1][2];
 
-    const double g = matrix[2][0];
-    const double h = matrix[2][1];
-    const double i = matrix[2][2];
+    const transforming_float_t g = matrix[2][0];
+    const transforming_float_t h = matrix[2][1];
+    const transforming_float_t i = matrix[2][2];
 
-    const double det =
+    const transforming_float_t det =
         a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
 
     if (std::abs(det) < 1e-12) {
       return Transform();
     }
 
-    const double inv_det = 1.0 / det;
+    const transforming_float_t inv_det = 1.0 / det;
 
     result.matrix[0][0] = (e * i - f * h) * inv_det;
     result.matrix[0][1] = (c * h - b * i) * inv_det;

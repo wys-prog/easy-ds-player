@@ -84,7 +84,9 @@ void Scene_Map::Start() {
 		auto current_music = Main_Data::game_system->GetCurrentBGM();
 		Main_Data::game_system->BgmStop();
 		Main_Data::game_system->BgmPlay(current_music);
+#ifndef __NDS__
 		Main_Data::game_dynrpg->Load(from_save_id);
+#endif
 	} else {
 		Game_Map::PlayBgm();
 	}

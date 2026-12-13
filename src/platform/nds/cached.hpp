@@ -50,7 +50,7 @@ namespace NinDS {
 
     ~Stored (void) {
       if (value) {
-        FILE* fbuff = fopen(mypname, "wb");
+        FILE* fbuff = fopen(mypnam, "wb");
         fwrite(value, sizeof(value), 1, fbuff);
         fclose(fbuff);
       }
@@ -60,7 +60,7 @@ namespace NinDS {
       if (value) {
         return value;
       } else {
-        FILE* fbuff = fopen(mypname, "rb");
+        FILE* fbuff = fopen(mypnam, "rb");
         value = new T();
         if (! value) return nullptr;
         fread(value, sizeof(value), 1, fbuff);
@@ -75,14 +75,12 @@ namespace NinDS {
     }
     
     void store (void) const {
-      FILE* fbuff = fopen(mypname, "rb");  
+      FILE* fbuff = fopen(mypnam, "rb");  
       fwrite(&value, sizeof(value), 1, fbuff);
       fclose(fbuff);
       free(value);
       delete value;
       value = nullptr;
-
-      return value;
     }
 
     void reset (void) const {
@@ -90,7 +88,7 @@ namespace NinDS {
     }
 
     void write (const T& value) const {
-      FILE* fbuff = fopen(mypname, "wb");
+      FILE* fbuff = fopen(mypnam, "wb");
       fwrite(&value, sizeof(value), 1, fbuff);
       fclose(fbuff);
     }
@@ -98,7 +96,7 @@ namespace NinDS {
     auto filename (void) const { return this->mypnam; }
 
     void filename (const char* nam) {
-      this->mypname = nam;
+      this->mypnam = nam;
     }
 
     void rm (void) const {
@@ -113,7 +111,7 @@ namespace NinDS {
     /** @brief Prefer this for scoped access. You may use it in enclosed scopes too, in order to leave more space! */
     T read (void) {
       T temporal{};
-      FILE* fbuff = fopen(mypname, "rb");
+      FILE* fbuff = fopen(mypnam, "rb");
       fread(&temporal, sizeof(temporal), 1, fbuff);
       fclose(fbuff);
       return temporal;
@@ -121,7 +119,7 @@ namespace NinDS {
 
     T readConst (void) const {
       T temporal{};
-      FILE* fbuff = fopen(mypname, "rb");
+      FILE* fbuff = fopen(mypnam, "rb");
       fread(&temporal, sizeof(temporal), 1, fbuff);
       fclose(fbuff);
       return temporal;

@@ -15,6 +15,8 @@
  * along with EasyRPG Player. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#ifndef  __NDS__
+
 #ifndef EP_GAME_DYNRPG_H
 #define EP_GAME_DYNRPG_H
 
@@ -170,5 +172,7 @@ protected:
 private:
 	std::string identifier;
 };
+
+#endif
 
 #endif

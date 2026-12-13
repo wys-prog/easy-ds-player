@@ -2021,6 +2021,7 @@ bool Game_Interpreter::CommandEndEventProcessing(lcf::rpg::EventCommand const& /
 	return true;
 }
 
+#ifndef __NDS__
 std::optional<bool> Game_Interpreter::HandleDynRpgScript(const lcf::rpg::EventCommand& com) {
 	if (Player::IsPatchDynRpg() || Player::HasEasyRpgExtensions()) {
 		if (com.string.empty() || com.string[0] != '@') {
@@ -2057,6 +2058,7 @@ std::optional<bool> Game_Interpreter::HandleDynRpgScript(const lcf::rpg::EventCo
 
 	return {};
 }
+#endif
 
 std::optional<bool> Game_Interpreter::HandleDestinyScript(const lcf::rpg::EventCommand& com) {
 	// DestinyScript
@@ -2072,9 +2074,12 @@ std::optional<bool> Game_Interpreter::HandleDestinyScript(const lcf::rpg::EventC
 }
 
 bool Game_Interpreter::CommandComment(const lcf::rpg::EventCommand &com) {
+#ifndef __NDS__
 	if (auto handled = HandleDynRpgScript(com); handled.has_value()) {
 		return handled.value();
 	}
+#endif
+
 	if (auto handled = HandleDestinyScript(com); handled.has_value()) {
 		return handled.value();
 	}
@@ -4104,7 +4109,7 @@ bool Game_Interpreter::CommandToggleFullscreen(lcf::rpg::EventCommand const& /* 
 		return true;
 	}
 
-	auto cfg = DisplayUi->GetConfig();
+	auto cfg = DisplayUi->GetConfig().read();
 	if (!cfg.fullscreen.IsOptionVisible() || cfg.fullscreen.IsLocked()) {
 		Output::Debug("ToggleFullscreen: Not supported on this platform");
 		return true;

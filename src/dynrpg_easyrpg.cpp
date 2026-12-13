@@ -15,6 +15,8 @@
  * along with EasyRPG Player. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#ifndef __NDS__
+
 // Headers
 #include <map>
 
@@ -120,3 +122,5 @@ std::vector<uint8_t> DynRpg::EasyRpgPlugin::Save() {
 
 	return save_data;
 }
+
+#endif

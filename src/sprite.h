@@ -113,8 +113,8 @@ private:
 	int oy = 0;
 
 	Rect src_rect_effect;
-	int opacity_top_effect = 255;
-	int opacity_bottom_effect = 128;
+	unsigned char opacity_top_effect = 255;
+	unsigned char opacity_bottom_effect = 128;
 	int bush_effect = 0;
 	Tone tone_effect;
 	double zoom_x_effect = 1.0;

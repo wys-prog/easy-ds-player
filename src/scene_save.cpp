@@ -23,7 +23,9 @@
 #endif
 
 #include <lcf/data.h>
+#ifndef __NDS__
 #include "game_dynrpg.h"
+#endif
 #include "filefinder.h"
 #include "game_actor.h"
 #include "game_map.h"
@@ -156,7 +158,9 @@ bool Scene_Save::Save(std::ostream& os, int slot_id, bool prepare_save) {
 	auto lcf_engine = Player::IsRPG2k3() ? lcf::EngineVersion::e2k3 : lcf::EngineVersion::e2k;
 	bool res = lcf::LSD_Reader::Save(os, save, lcf_engine, Player::encoding);
 
+#ifndef __NDS__
 	Main_Data::game_dynrpg->Save(slot_id);
+#endif
 
 	AsyncHandler::SaveFilesystem();
 

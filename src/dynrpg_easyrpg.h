@@ -15,6 +15,8 @@
  * along with EasyRPG Player. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#ifndef __NDS__
+
 #ifndef EP_DYNRPG_EASYRPG_H
 #define EP_DYNRPG_EASYRPG_H
 
@@ -39,5 +41,7 @@ namespace DynRpg {
 		bool EasyCall(dyn_arg_list args, bool& do_yield, Game_Interpreter* interpreter);
 	};
 }
+
+#endif
 
 #endif
