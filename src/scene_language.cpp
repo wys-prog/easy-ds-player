@@ -66,14 +66,15 @@ void Scene_Language::CreateTranslationWindow() {
 	lang_helps.push_back("Play the game in its original language.");
 
 	// Push menu entries with the display name, but also save the directory location and help text.
-	for (const Language& lg : Player::translation.read().GetLanguages()) {
+	auto& translation = *(Data::Read(Player::translation));
+	for (const Language& lg : translation.GetLanguages()) {
 		lang_names.push_back(lg.lang_name);
 		lang_dirs.push_back(lg.lang_dir);
 		lang_helps.push_back(lg.lang_desc);
 	}
 
 	// Allow overwriting text of the default language
-	const Language& def = Player::translation.read().GetDefaultLanguage();
+	const Language& def = translation.GetDefaultLanguage();
 	if (!def.lang_name.empty()) {
 		lang_names.front() = def.lang_name;
 	}
@@ -168,7 +169,7 @@ void Scene_Language::OnTitleSpriteReady(FileRequestResult* result) {
 
 void Scene_Language::ChangeLanguage(const std::string& lang_str) {
 	Main_Data::game_system->SePlay(Main_Data::game_system->GetSystemSE(Main_Data::game_system->SFX_Decision));
-	auto trans = Player::translation.read();
+	auto& trans = *Data::Read(Player::translation);
 
 	// No-op?
 	if (lang_str == trans.GetCurrentLanguage().lang_dir) {

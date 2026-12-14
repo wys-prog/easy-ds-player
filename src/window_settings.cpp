@@ -271,7 +271,7 @@ void Window_Settings::AddOption(const EnumConfigParam<T, S>& param,
 }
 
 void Window_Settings::RefreshVideo() {
-	auto cfg = DisplayUi->GetConfig().read();
+	auto& cfg = *Data::Read(DisplayUi->GetConfig());
 
 	AddOption(cfg.renderer,	[](){});
 	AddOption(cfg.fullscreen, [](){ DisplayUi->ToggleFullscreen(); });
@@ -437,7 +437,7 @@ void Window_Settings::RefreshEngine() {
 
 	auto fmt_sample_name = [](bool is_auto_screenshot) {
 		auto name = Output::GetScreenshotName(is_auto_screenshot);
-		if (Player::player_config.read().screenshot_timestamp.Get()) {
+		if (Data::Read(Player::player_config)->screenshot_timestamp.Get()) {
 			return name + ".png";
 		}
 		return name + "_0.png";
@@ -447,7 +447,7 @@ void Window_Settings::RefreshEngine() {
 	GetFrame().options.back().help2 = fmt::format("Sample name: {}", fmt_sample_name(false));
 
 	AddOption(cfg.automatic_screenshots, [&cfg]() { cfg.automatic_screenshots.Toggle(); });
-	if (Player::player_config.read().automatic_screenshots.Get()) {
+	if (Data::Read(Player::player_config)->automatic_screenshots.Get()) {
 		GetFrame().options.back().help2 = fmt::format("Sample name: {}", fmt_sample_name(true));
 	}
 	AddOption(cfg.automatic_screenshots_interval, [this, &cfg]() { cfg.automatic_screenshots_interval.Set(GetCurrentOption().current_value); });
@@ -537,6 +537,7 @@ void Window_Settings::RefreshEngineFont(bool mincho) {
 }
 
 void Window_Settings::RefreshLicense() {
+#ifndef __NDS__
 	AddOption(MenuItem("EasyRPG Player", "The engine you are using :)", "GPLv3+"), [this](){
 		Push(eAbout);
 	});
@@ -617,6 +618,7 @@ void Window_Settings::RefreshLicense() {
 	AddOption(MenuItem("WenQuanYi", "WenQuanYi font family (CJK)", "GPLv2+ with FE"), [](){});
 #ifdef EMSCRIPTEN
 	AddOption(MenuItem("Teenyicons", "Tiny minimal 1px icons", "MIT"), [](){});
+#endif
 #endif
 }
 

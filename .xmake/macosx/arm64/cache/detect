@@ -1,120 +1,13 @@
 {
-    ["core.tools.gcc.has_cflags"] = {
-        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++_"] = {
-            ["-no-canonical-prefixes"] = true,
-            ["-dumpversion"] = true,
-            ["-print-sysroot-headers-suffix"] = true,
-            ["-pass-exit-codes"] = true,
-            ["-print-multi-os-directory"] = true,
-            ["-print-search-dirs"] = true,
-            ["-E"] = true,
-            ["--version"] = true,
-            ["-Xlinker"] = true,
-            ["-shared"] = true,
-            ["-pie"] = true,
-            ["-Xassembler"] = true,
-            ["-c"] = true,
-            ["-print-multiarch"] = true,
-            ["-Xpreprocessor"] = true,
-            ["--help"] = true,
-            ["-print-multi-directory"] = true,
-            ["-v"] = true,
-            ["-dumpspecs"] = true,
-            ["-o"] = true,
-            ["--param"] = true,
-            ["-print-sysroot"] = true,
-            ["-pipe"] = true,
-            ["-save-temps"] = true,
-            ["-print-multi-lib"] = true,
-            ["--target-help"] = true,
-            ["-x"] = true,
-            ["-dumpmachine"] = true,
-            ["-B"] = true,
-            ["-time"] = true,
-            ["-S"] = true,
-            ["-print-libgcc-file-name"] = true
-        },
-        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc_"] = {
-            ["-no-canonical-prefixes"] = true,
-            ["-dumpversion"] = true,
-            ["-print-sysroot-headers-suffix"] = true,
-            ["-pass-exit-codes"] = true,
-            ["-print-multi-os-directory"] = true,
-            ["-print-search-dirs"] = true,
-            ["-E"] = true,
-            ["--version"] = true,
-            ["-Xlinker"] = true,
-            ["-shared"] = true,
-            ["-pie"] = true,
-            ["-Xassembler"] = true,
-            ["-c"] = true,
-            ["-print-multiarch"] = true,
-            ["-Xpreprocessor"] = true,
-            ["--help"] = true,
-            ["-print-multi-directory"] = true,
-            ["-v"] = true,
-            ["-dumpspecs"] = true,
-            ["-o"] = true,
-            ["--param"] = true,
-            ["-print-sysroot"] = true,
-            ["-pipe"] = true,
-            ["-save-temps"] = true,
-            ["-print-multi-lib"] = true,
-            ["--target-help"] = true,
-            ["-x"] = true,
-            ["-dumpmachine"] = true,
-            ["-B"] = true,
-            ["-time"] = true,
-            ["-S"] = true,
-            ["-print-libgcc-file-name"] = true
-        }
-    },
-    find_programver = {
-        ["/usr/local/share/dotnet/dotnet"] = "9.0.307",
-        ["/opt/homebrew/bin/zig"] = "0.17.1"
-    },
-    ["find_gcc_versioninfo_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"] = "arm-none-eabi-g++ (devkitARM) 16.1.0\
-Copyright (C) 2026 Free Software Foundation, Inc.\
-This is free software; see the source for copying conditions.  There is NO\
-warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\
-\
-",
-    ["lib.detect.has_flags"] = {
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc__cc_cxflags__-Wno-gnu-line-marker -Werror"] = true,
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc__cc_cxflags__-MMD -MF"] = true,
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx_cxflags__-Wno-gnu-line-marker -Werror"] = true,
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc__cc___-fPIC"] = true,
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx___-fPIC"] = true,
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx_cxflags__-fdiagnostics-color=always"] = true,
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx_cxflags__-MMD -MF"] = true,
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc__cc_cxflags__-fdiagnostics-color=always"] = true
-    },
     find_program = {
-        zig = "/opt/homebrew/bin/zig",
-        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc",
+        dotnet = "/usr/local/share/dotnet/dotnet",
         ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++",
+        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc",
         nim = false,
-        dotnet = "/usr/local/share/dotnet/dotnet"
-    },
-    find_program_devkitarm_arch_arm64_plat_macosx_checktoolcc = {
-        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"
+        zig = "/opt/homebrew/bin/zig"
     },
     ["detect.sdks.find_dotnet"] = {
         dotnet = {
-            bindir = "/usr/local/share/dotnet",
-            sdkver = "9.0.307",
-            sdks = {
-                {
-                    version = "8.0.405",
-                    directory = "/usr/local/share/dotnet/sdk/8.0.405"
-                },
-                {
-                    version = "9.0.307",
-                    directory = "/usr/local/share/dotnet/sdk/9.0.307"
-                }
-            },
-            sdkdir = "/usr/local/share/dotnet/sdk/9.0.307",
-            version = "9.0.307",
             runtimes = {
                 {
                     name = "Microsoft.AspNetCore.App",
@@ -132,8 +25,115 @@ warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\
                     name = "Microsoft.NETCore.App",
                     version = "9.0.11"
                 }
-            }
+            },
+            bindir = "/usr/local/share/dotnet",
+            sdks = {
+                {
+                    directory = "/usr/local/share/dotnet/sdk/8.0.405",
+                    version = "8.0.405"
+                },
+                {
+                    directory = "/usr/local/share/dotnet/sdk/9.0.307",
+                    version = "9.0.307"
+                }
+            },
+            sdkdir = "/usr/local/share/dotnet/sdk/9.0.307",
+            version = "9.0.307",
+            sdkver = "9.0.307"
         }
+    },
+    ["lib.detect.has_flags"] = {
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx_cxflags__-Wno-gnu-line-marker -Werror"] = true,
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx_cxflags__-fdiagnostics-color=always"] = true,
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx___-fPIC"] = true,
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx_cxflags__-MMD -MF"] = true,
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc__cc___-fPIC"] = true,
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc__cc_cxflags__-Wno-gnu-line-marker -Werror"] = true,
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc__cc_cxflags__-fdiagnostics-color=always"] = true,
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc__cc_cxflags__-MMD -MF"] = true
+    },
+    find_program_devkitarm_arch_arm64_plat_macosx_checktoolcxx = {
+        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"
+    },
+    ["detect.sdks.find_xcode"] = {
+        xcode = {
+            sdkdir = "/Applications/Xcode.app",
+            target_minver = "27.0",
+            sdkver = "27.0"
+        }
+    },
+    ["core.tools.gcc.has_cflags"] = {
+        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++_"] = {
+            ["-dumpspecs"] = true,
+            ["-o"] = true,
+            ["-pass-exit-codes"] = true,
+            ["-print-sysroot-headers-suffix"] = true,
+            ["-print-multi-directory"] = true,
+            ["-pie"] = true,
+            ["-Xpreprocessor"] = true,
+            ["-print-multi-lib"] = true,
+            ["-dumpversion"] = true,
+            ["-no-canonical-prefixes"] = true,
+            ["-S"] = true,
+            ["-Xassembler"] = true,
+            ["-print-sysroot"] = true,
+            ["-time"] = true,
+            ["-shared"] = true,
+            ["-B"] = true,
+            ["-print-libgcc-file-name"] = true,
+            ["--help"] = true,
+            ["-pipe"] = true,
+            ["-print-search-dirs"] = true,
+            ["-save-temps"] = true,
+            ["-Xlinker"] = true,
+            ["-c"] = true,
+            ["-print-multiarch"] = true,
+            ["--version"] = true,
+            ["--target-help"] = true,
+            ["--param"] = true,
+            ["-print-multi-os-directory"] = true,
+            ["-E"] = true,
+            ["-v"] = true,
+            ["-x"] = true,
+            ["-dumpmachine"] = true
+        },
+        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc_"] = {
+            ["-dumpspecs"] = true,
+            ["-o"] = true,
+            ["-pass-exit-codes"] = true,
+            ["-print-sysroot-headers-suffix"] = true,
+            ["-print-multi-directory"] = true,
+            ["-pie"] = true,
+            ["-Xpreprocessor"] = true,
+            ["-print-multi-lib"] = true,
+            ["-dumpversion"] = true,
+            ["-no-canonical-prefixes"] = true,
+            ["-S"] = true,
+            ["-Xassembler"] = true,
+            ["-print-sysroot"] = true,
+            ["-time"] = true,
+            ["-shared"] = true,
+            ["-B"] = true,
+            ["-print-libgcc-file-name"] = true,
+            ["--help"] = true,
+            ["-pipe"] = true,
+            ["-print-search-dirs"] = true,
+            ["-save-temps"] = true,
+            ["-Xlinker"] = true,
+            ["-c"] = true,
+            ["-print-multiarch"] = true,
+            ["--version"] = true,
+            ["--target-help"] = true,
+            ["--param"] = true,
+            ["-print-multi-os-directory"] = true,
+            ["-E"] = true,
+            ["-v"] = true,
+            ["-x"] = true,
+            ["-dumpmachine"] = true
+        }
+    },
+    find_program_devkitarm_arch_arm64_plat_macosx_checktoolcc = {
+        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"
     },
     ["find_gcc_versioninfo_/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"] = "arm-none-eabi-gcc (devkitARM) 16.1.0\
 Copyright (C) 2026 Free Software Foundation, Inc.\
@@ -141,14 +141,14 @@ This is free software; see the source for copying conditions.  There is NO\
 warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\
 \
 ",
-    ["detect.sdks.find_xcode"] = {
-        xcode = {
-            target_minver = "27.0",
-            sdkdir = "/Applications/Xcode.app",
-            sdkver = "27.0"
-        }
-    },
-    find_program_devkitarm_arch_arm64_plat_macosx_checktoolcxx = {
-        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"
+    ["find_gcc_versioninfo_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"] = "arm-none-eabi-g++ (devkitARM) 16.1.0\
+Copyright (C) 2026 Free Software Foundation, Inc.\
+This is free software; see the source for copying conditions.  There is NO\
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\
+\
+",
+    find_programver = {
+        ["/opt/homebrew/bin/zig"] = "0.17.1",
+        ["/usr/local/share/dotnet/dotnet"] = "9.0.307"
     }
 }

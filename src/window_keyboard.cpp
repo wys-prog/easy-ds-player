@@ -40,6 +40,7 @@ const char* const Window_Keyboard::DONE_ZH_TW = "<確定>";
 
 Keyboard_Layout Window_Keyboard::layouts[Window_Keyboard::MODE_END] = {
 	{
+#ifndef __NDS__
 		"<かな>",
 		{ // Hiragana
 			{"あ", "い", "う", "え", "お", "が", "ぎ", "ぐ", "げ", "ご"},
@@ -193,6 +194,20 @@ Keyboard_Layout Window_Keyboard::layouts[Window_Keyboard::MODE_END] = {
 			{},
 			{ "" ,  "" ,  "" ,  "" ,  "" ,  "" , NEXT_PAGE, "", DONE}
 		}
+#else
+		"<Abcd>",
+		{ // Letter
+			{'A', 'B', 'C', 'D', 'E', 'a', 'b', 'c', 'd', 'e'},
+			{'F', 'G', 'H', 'I', 'J', 'f', 'g', 'h', 'i', 'j'},
+			{'K', 'L', 'M', 'N', 'O', 'k', 'l', 'm', 'n', 'o'},
+			{'P', 'Q', 'R', 'S', 'T', 'p', 'q', 'r', 's', 't'},
+			{'U', 'V', 'W', 'X', 'Y', 'u', 'v', 'w', 'x', 'y'},
+			{'Z', '"', '"', 0 , '"', 'z'},
+			{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9'},
+			{' '},
+			{0 , 0 , 0 , 0 , 0 , 0 , '>', 0, '!'}
+		}
+#endif
 	}
 };
 
@@ -223,8 +238,8 @@ void Window_Keyboard::SetMode(Window_Keyboard::Mode nmode, Window_Keyboard::Mode
 	UpdateCursorRect();
 }
 
-std::string const& Window_Keyboard::GetKey(int row, int col) const {
-	std::string const& str = layouts[mode].items[row][col];
+std::string const Window_Keyboard::GetKey(int row, int col) const {
+	std::string const str = std::string{1, layouts[mode].items[row][col]};
 	if (str == NEXT_PAGE) {
 		return layouts[next_mode].key_text;
 	}
@@ -236,8 +251,12 @@ std::string const& Window_Keyboard::GetKey(int row, int col) const {
 	}
 }
 
-std::string const& Window_Keyboard::GetSelected() const {
-	return layouts[mode].items[row][col];
+std::string const Window_Keyboard::GetSelected() const {
+#ifdef __NDS__
+	return (std::string{1, layouts[mode].items[row][col]});
+#else
+  return layouts[mode].items[row][col];
+#endif
 }
 
 Rect Window_Keyboard::GetItemRect(int row, int col) const {

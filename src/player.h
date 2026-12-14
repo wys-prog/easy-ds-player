@@ -424,15 +424,15 @@ namespace Player {
 	extern std::string startup_language;
 
 	/** Translation manager, including list of languages and current translation. */
-	extern common::Storage<Translation> translation;
+	extern Data::Storage<Translation> translation;
 
 	/**
 	 * The engine game logic configuration
 	 */
-	extern common::Storage<Game_ConfigPlayer> player_config;
+	extern Data::Storage<Game_ConfigPlayer> player_config;
 
 	/** game specific configuration */
-	extern common::Storage<Game_ConfigGame> game_config;
+	extern Data::Storage<Game_ConfigGame> game_config;
 
 #ifdef EMSCRIPTEN
 	/** Name of game emscripten uses */
@@ -448,19 +448,19 @@ namespace Player {
 }
 
 inline bool Player::IsRPG2k() {
-	return (game_config.read().engine & EngineRpg2k) == EngineRpg2k;
+	return (Data::Read(game_config)->engine & EngineRpg2k) == EngineRpg2k;
 }
 
 inline bool Player::IsRPG2k3() {
-	return (game_config.read().engine & EngineRpg2k3) == EngineRpg2k3;
+	return (Data::Read(game_config)->engine & EngineRpg2k3) == EngineRpg2k3;
 }
 
 inline bool Player::IsRPG2kLegacy() {
-	return game_config.read().engine == EngineRpg2k;
+	return Data::Read(game_config)->engine == EngineRpg2k;
 }
 
 inline bool Player::IsRPG2k3Legacy() {
-	return game_config.read().engine == EngineRpg2k3;
+	return Data::Read(game_config)->engine == EngineRpg2k3;
 }
 
 inline bool Player::IsLegacy() {
@@ -468,11 +468,11 @@ inline bool Player::IsLegacy() {
 }
 
 inline bool Player::IsMajorUpdatedVersion() {
-	return (game_config.read().engine & EngineMajorUpdated) == EngineMajorUpdated;
+	return (Data::Read(game_config)->engine & EngineMajorUpdated) == EngineMajorUpdated;
 }
 
 inline bool Player::IsEnglish() {
-	return (game_config.read().engine & EngineEnglish) == EngineEnglish;
+	return (Data::Read(game_config)->engine & EngineEnglish) == EngineEnglish;
 }
 
 inline bool Player::IsRPG2kUpdated() {
@@ -497,7 +497,7 @@ inline bool Player::IsRPG2k3Commands() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_rpg2k3_cmds_on, &Flags::patch_rpg2k3_cmds_off))
 		return *f;
 #endif
-	return (IsRPG2k3() || game_config.read().patch_rpg2k3_commands.Get());
+	return (IsRPG2k3() || Data::Read(game_config)->patch_rpg2k3_commands.Get());
 }
 
 inline bool Player::IsRPG2k3ECommands() {
@@ -506,7 +506,7 @@ inline bool Player::IsRPG2k3ECommands() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_rpg2k3_cmds_on, &Flags::patch_rpg2k3_cmds_off))
 		return *f;
 #endif
-	return (IsRPG2k3E() || game_config.read().patch_rpg2k3_commands.Get());
+	return (IsRPG2k3E() || Data::Read(game_config)->patch_rpg2k3_commands.Get());
 }
 
 inline bool Player::IsPatchDynRpg() {
@@ -515,7 +515,7 @@ inline bool Player::IsPatchDynRpg() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_dynrpg_on, &Flags::patch_dynrpg_off))
 		return *f;
 #endif
-	return game_config.read().patch_dynrpg.Get();
+	return Data::Read(game_config)->patch_dynrpg.Get();
 }
 
 inline bool Player::IsPatchManiac() {
@@ -524,7 +524,7 @@ inline bool Player::IsPatchManiac() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_maniac_on, &Flags::patch_maniac_off))
 		return *f;
 #endif
-	return game_config.read().patch_maniac.Get() > 0;
+	return Data::Read(game_config)->patch_maniac.Get() > 0;
 }
 
 inline bool Player::IsPatchKeyPatch() {
@@ -533,7 +533,7 @@ inline bool Player::IsPatchKeyPatch() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_keypatch_on, &Flags::patch_keypatch_off))
 		return *f;
 #endif
-	return game_config.read().patch_key_patch.Get();
+	return Data::Read(game_config)->patch_key_patch.Get();
 }
 
 inline bool Player::IsPatchDestiny() {
@@ -542,7 +542,7 @@ inline bool Player::IsPatchDestiny() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_destiny_on, &Flags::patch_destiny_off))
 		return *f;
 #endif
-	return game_config.read().patch_destiny.Get();
+	return Data::Read(game_config)->patch_destiny.Get();
 }
 
 inline bool Player::IsPatchCommonThisEvent() {
@@ -551,7 +551,7 @@ inline bool Player::IsPatchCommonThisEvent() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_common_this_event_on, &Flags::patch_common_this_event_off))
 		return *f;
 #endif
-	return game_config.read().patch_common_this_event.Get();
+	return Data::Read(game_config)->patch_common_this_event.Get();
 }
 
 inline bool Player::IsPatchUnlockPics() {
@@ -560,11 +560,11 @@ inline bool Player::IsPatchUnlockPics() {
 	if (auto f = GetRuntimeFlag(&Flags::patch_unlock_pics_on, &Flags::patch_unlock_pics_off))
 		return *f;
 #endif
-	return game_config.read().patch_unlock_pics.Get();
+	return Data::Read(game_config)->patch_unlock_pics.Get();
 }
 
 inline bool Player::HasEasyRpgExtensions() {
-	return game_config.read().patch_easyrpg.Get();
+	return Data::Read(game_config)->patch_easyrpg.Get();
 }
 
 #ifdef ENABLE_DYNAMIC_INTERPRETER_CONFIG

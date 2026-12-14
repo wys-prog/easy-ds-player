@@ -240,9 +240,9 @@ std::string Meta::GetExVocabTranslateTitleText() const {
 	std::string term;
 
 	if (Tr::HasActiveTranslation()) {
-		term = Player::translation.read().GetCurrentLanguage().lang_term;
+		term = Data::Read(Player::translation)->GetCurrentLanguage().lang_term;
 	} else {
-		term = Player::translation.read().GetDefaultLanguage().lang_term;
+		term = Data::Read(Player::translation)->GetDefaultLanguage().lang_term;
 	}
 
 	if (!term.empty()) {

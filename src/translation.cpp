@@ -56,7 +56,7 @@
 
 
 FilesystemView Tr::GetTranslationFilesystem() {
-	return Player::translation.read().GetRootTree();
+	return Data::Read(Player::translation)->GetRootTree();
 }
 
 bool Tr::HasActiveTranslation() {
@@ -64,19 +64,18 @@ bool Tr::HasActiveTranslation() {
 }
 
 std::string Tr::GetCurrentTranslationId() {
-	return Player::translation.read().GetCurrentLanguage().lang_dir;
+	return Data::Read(Player::translation)->GetCurrentLanguage().lang_dir;
 }
 
 std::string Tr::GetCurrentLanguageCode() {
-	return Player::translation.read().GetCurrentLanguage().lang_code;
+	return Data::Read(Player::translation)->GetCurrentLanguage().lang_code;
 }
 
 FilesystemView Tr::GetCurrentTranslationFilesystem() {
-	return Player::translation.read().GetRootTree().Subtree(GetCurrentTranslationId());
+	return Data::Read(Player::translation)->GetRootTree().Subtree(GetCurrentTranslationId());
 }
 
-void Translation::Reset()
-{
+void Translation::Reset() {
 	ClearTranslationLookups();
 
 	translation_root_fs = FilesystemView();
@@ -344,6 +343,7 @@ bool Translation::ParseLanguageFiles(std::string_view lang_id)
 
 void Translation::RewriteDatabase()
 {
+	#ifndef __NDS__
 	if (!sys) {
 		return;
 	}
@@ -371,6 +371,7 @@ void Translation::RewriteDatabase()
 			return;
 		}
 	});
+	#endif
 }
 
 void Translation::RewriteTreemapNames()

@@ -93,7 +93,9 @@ bool Scene_Save::Save(const FilesystemView& fs, int slot_id, bool prepare_save) 
 }
 
 bool Scene_Save::Save(std::ostream& os, int slot_id, bool prepare_save) {
-	lcf::rpg::Save save;
+#pragma message("alloc tracker: this function allocates more than 2KiB")
+	lcf::rpg::Save* saveptr = new lcf::rpg::Save();
+	lcf::rpg::Save save = *saveptr;
 	auto& title = save.title;
 	// TODO: Maybe find a better place to setup the save file?
 
@@ -164,6 +166,7 @@ bool Scene_Save::Save(std::ostream& os, int slot_id, bool prepare_save) {
 
 	AsyncHandler::SaveFilesystem();
 
+	delete saveptr;
 	return res;
 }
 

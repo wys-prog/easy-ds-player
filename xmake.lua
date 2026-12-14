@@ -74,10 +74,16 @@ add_cxxflags(
   "-Oz",
   "-fno-rtti",
   "-fno-exceptions",
+  "-fno-unroll-loops",
+  "-fno-use-cxa-atexit",
+  "-fno-ident",
+  "-fmerge-all-constants",
   "-ffunction-sections",
   "-fdata-sections",
   "-fvisibility=hidden",
+  "-fno-threadsafe-statics",
   "-mthumb",
+  "-mthumb-interwork",
   { force = true }
 )
 
@@ -85,6 +91,7 @@ add_defines(
   "PLAYER_UI=NinDS::NinUi",
   "ARM9=1",
   "__NDS__=1",
+  "NINTENDO",
   "LCF_SUPPORT_ICU=0",
   "FMT_HEADER_ONLY=1",
   "__POSIX_VISIBLE=1",
@@ -94,6 +101,6 @@ add_defines(
 )
 
 set_objectdir("build/objects")
-print('TODO: shrinked and common types!!!')
+print('TODO: ForEachString is only used by the translation feature if you want something else removed')
 -- THAT is my way to link:
--- arm-none-eabi-g++ $(find . -name '*.o') -flto -Os -specs=/opt/devkitpro/calico/share/ds9.specs -L/opt/devkitpro/libnds/lib -L/opt/devkitpro/calico/lib -L/System/Volumes/Data/opt/devkitpro/portlibs/nds/lib/ -lnds9 -lfat -lcalico_ds9 -lexpat -o easy-ds-player.elf
+-- arm-none-eabi-g++ $(find . -name '*.o') -flto -Oz -mthumb -specs=/opt/devkitpro/calico/share/ds9.specs -L/opt/devkitpro/libnds/lib -L/opt/devkitpro/calico/lib -L/System/Volumes/Data/opt/devkitpro/portlibs/nds/lib/ -lnds9 -lfat -lcalico_ds9 -lexpat -o easy-ds-player.elf -Wl,--gc-sections -fno-rtti -fno-exceptions -Wl,-Map,easy-ds-player.map,--print-memory-usage,--cref "-march=armv5te" "-mtune=arm946e-s" "-Oz" "-fno-rtti" "-fno-exceptions" "-fno-unroll-loops" "-fno-use-cxa-atexit" "-fno-ident" "-fmerge-all-constants" "-ffunction-sections" "-fdata-sections" "-fvisibility=hidden" "-fno-threadsafe-statics"

@@ -549,7 +549,7 @@ bool Game_Map::DestroyMapEvent(const int event_id, bool from_clone) {
 }
 
 void Game_Map::TranslateMapMessages(int mapId, lcf::rpg::Map& map) {
-	Player::translation.read().RewriteMapMessages(std::to_string(mapId), map);
+	Data::Read(Player::translation)->RewriteMapMessages(std::to_string(mapId), map);
 }
 
 
@@ -1731,7 +1731,7 @@ void Game_Map::SetPositionY(int y, bool reset_panorama) {
 }
 
 bool Game_Map::GetNeedRefresh() {
-	int anti_lag_switch = Player::game_config.read().patch_anti_lag_switch.Get();
+	int anti_lag_switch = Data::Read(Player::game_config)->patch_anti_lag_switch.Get();
 	if (anti_lag_switch > 0 && Main_Data::game_switches->Get(anti_lag_switch)) {
 		return false;
 	}
@@ -2116,7 +2116,7 @@ void Game_Map::Parallax::ResetPositionX() {
 
 	if (!params.scroll_horz && !LoopHorizontal()) {
 		int pan_screen_width = Player::screen_width;
-		if (Player::game_config.read().fake_resolution.Get()) {
+		if (Data::Read(Player::game_config)->fake_resolution.Get()) {
 			pan_screen_width = SCREEN_TARGET_WIDTH;
 		}
 
@@ -2154,7 +2154,7 @@ void Game_Map::Parallax::ResetPositionY() {
 
 	if (!params.scroll_vert && !Game_Map::LoopVertical()) {
 		int pan_screen_height = Player::screen_height;
-		if (Player::game_config.read().fake_resolution.Get()) {
+		if (Data::Read(Player::game_config)->fake_resolution.Get()) {
 			pan_screen_height = SCREEN_TARGET_HEIGHT;
 		}
 

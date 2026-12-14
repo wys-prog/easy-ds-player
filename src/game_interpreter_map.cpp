@@ -102,9 +102,10 @@ void Game_Interpreter_Map::OnMapChange() {
 }
 
 bool Game_Interpreter_Map::RequestMainMenuScene(int subscreen_id, int actor_index, bool is_db_actor) {
-	if (Player::game_config.read().patch_direct_menu.Get() && subscreen_id == -1) {
-		subscreen_id = Main_Data::game_variables->Get(Player::game_config.read().patch_direct_menu.Get());
-		actor_index = Main_Data::game_variables->Get(Player::game_config.read().patch_direct_menu.Get() + 1);
+	auto& game_config = *Data::Read(Player::game_config);
+	if (game_config.patch_direct_menu.Get() && subscreen_id == -1) {
+		subscreen_id = Main_Data::game_variables->Get(game_config.patch_direct_menu.Get());
+		actor_index = Main_Data::game_variables->Get(game_config.patch_direct_menu.Get() + 1);
 		// When true refers to the index of an actor, instead of a party index
 		is_db_actor = (actor_index < 0);
 		actor_index = std::abs(actor_index);
@@ -169,7 +170,7 @@ bool Game_Interpreter_Map::RequestMainMenuScene(int subscreen_id, int actor_inde
 		Scene::instance->SetRequestedScene(std::make_shared<Scene_Settings>());
 		return true;
 	case 7: // Language
-		if (Player::translation.read().HasTranslations()) {
+		if (Data::Read(Player::translation)->HasTranslations()) {
 			Scene::instance->SetRequestedScene(std::make_shared<Scene_Language>());
 		}
 		return true;

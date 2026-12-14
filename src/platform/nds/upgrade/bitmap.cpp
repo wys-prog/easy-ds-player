@@ -158,8 +158,8 @@ Color BlendPixel(const Color& s, const Color& d, BlendMode mode) {
 }
 
 struct Op {
-	bool src = false;
 	BlendMode mode = BlendMode::Normal;
+	bool src = false;
 };
 
 Op ResolveOp(const Bitmap& src, bool has_mask, BlendMode bm) {

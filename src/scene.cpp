@@ -373,11 +373,11 @@ void Scene::PushTitleScene(bool pop_stack_top) {
 		return;
 	}
 
-	auto translation = Player::translation.read();
+	auto& translation = *Data::Read(Player::translation);
 	if (!Player::startup_language.empty()) {
 		translation.SelectLanguage(Player::startup_language);
 	} else if (translation.HasTranslations()) {
-		auto player_config = Player::player_config.read();
+		auto& player_config = *Data::Read(Player::player_config);
 		if (player_config.lang_select_on_start.Get() == ConfigEnum::StartupLangSelect::Always
 			|| (!FileFinder::HasSavegame() && player_config.lang_select_on_start.Get() == ConfigEnum::StartupLangSelect::FirstStartup)) {
 			Scene::Push(std::make_shared<Scene_Language>(), pop_stack_top);

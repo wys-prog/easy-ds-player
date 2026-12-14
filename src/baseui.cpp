@@ -20,8 +20,6 @@
 #include "bitmap.h"
 #include "player.h"
 
-#include "platform/nds/cached.hpp"
-
 #if USE_SDL==3
 #  include "platform/sdl/sdl3_ui.h"
 #elif USE_SDL==2
@@ -34,6 +32,7 @@
 #  include "platform/3ds/ui.h"
 #elif defined(__NDS__)
 #	 include "platform/nds/ui.hpp"
+#	 include "platform/nds/storage.hpp"
 #elif defined(__vita__)
 #  include "platform/psvita/ui.h"
 #elif defined(__SWITCH__)
@@ -61,9 +60,10 @@ BaseUi::BaseUi(const Game_Config& cfg) {
 
 	*(vcfg.load()) = cfg.video;
 
-	auto fps_limit = vcfg.readOrDefault().fps_limit.Get();
+	/** @warning TODO. */
+	auto fps_limit = vcfg.load()->fps_limit.Get();
 	frame_limit = (fps_limit == 0 ? Game_Clock::duration(0) : Game_Clock::TimeStepFromFps(fps_limit));
-	vcfg.store();
+	vcfg.unload();
 }
 
 BitmapRef BaseUi::CaptureScreen() {
@@ -83,8 +83,8 @@ void BaseUi::SetGameResolution(ConfigEnum::GameResolution resolution) {
 	}
 }
 
-NinDS::Stored<Game_ConfigVideo> BaseUi::GetConfig() const {
-	Game_ConfigVideo cfg = vcfg.readOrDefault();
+Data::Storage<Game_ConfigVideo> BaseUi::GetConfig() const {
+	Game_ConfigVideo cfg = *Data::Read(vcfg);
 
 	cfg.Hide();
 

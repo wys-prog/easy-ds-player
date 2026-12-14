@@ -59,8 +59,8 @@ public:
 	void Update() override;
 	void Refresh();
 	void SetMode(Mode nmode, Mode nnext_mode);
-	std::string const& GetKey(int row, int col) const;
-	std::string const& GetSelected() const;
+	std::string const GetKey(int row, int col) const;
+	std::string const GetSelected() const;
 
 	static const char* const DONE;
 	static const char* const SPACE;
@@ -98,7 +98,11 @@ protected:
  */
 struct Keyboard_Layout {
 	const std::string key_text;
+#ifndef __NDS__
 	const std::string items[Window_Keyboard::row_max][Window_Keyboard::col_max];
+	#else
+	const char items[Window_Keyboard::row_max][Window_Keyboard::col_max];
+#endif
 };
 
 #endif

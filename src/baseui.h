@@ -33,7 +33,7 @@
 #include "game_clock.h"
 #include "input.h"
 
-#include "platform/nds/cached.hpp"
+#include "platform/nds/storage.hpp"
 
 #ifdef SUPPORT_AUDIO
 struct AudioInterface;
@@ -259,7 +259,7 @@ public:
 	/**
 	 * @return current video options.
 	 */
-	NinDS::Stored<Game_ConfigVideo> GetConfig() const;
+	Data::Storage<Game_ConfigVideo> GetConfig() const;
 
 protected:
 	/**
@@ -272,7 +272,7 @@ protected:
 	virtual void vGetConfig(Game_ConfigVideo& cfg) const = 0;
 	virtual bool vChangeDisplaySurfaceResolution(int new_width, int new_height);
 
-	NinDS::Stored<Game_ConfigVideo> vcfg;
+	Data::Storage<Game_ConfigVideo> vcfg;
 
 	/**
 	 * Display mode data struct.
@@ -342,11 +342,11 @@ inline void BaseUi::SetFrameRateSynchronized(bool value) {
 }
 
 inline bool BaseUi::IsFullscreen() const {
-	return vcfg.readOrDefault().fullscreen.Get();
+	return Data::Read(vcfg)->fullscreen.Get();
 }
 
 inline void BaseUi::SetIsFullscreen(bool fs) {
-	vcfg.readOrDefault().fullscreen.Set(fs);
+	Data::Read(vcfg)->fullscreen.Set(fs);
 }
 
 inline BaseUi::KeyStatus& BaseUi::GetKeyStates() {
@@ -392,9 +392,9 @@ inline std::array<Input::TouchInput, 5>& BaseUi::GetTouchInput() {
 }
 
 inline bool BaseUi::RenderFps() const {
-	auto tmp = vcfg.load();
-	return tmp->fps.Get() == ConfigEnum::ShowFps::Overlay 
-	|| (IsFullscreen() && tmp->fps.Get() == ConfigEnum::ShowFps::ON);
+	auto reader = Data::Read(vcfg);
+	return reader->fps.Get() == ConfigEnum::ShowFps::Overlay 
+	|| (IsFullscreen() && reader->fps.Get() == ConfigEnum::ShowFps::ON);
 }
 
 inline bool BaseUi::ShowFpsOnTitle() const {
@@ -403,28 +403,28 @@ inline bool BaseUi::ShowFpsOnTitle() const {
 }
 
 inline void BaseUi::ToggleShowFps() {
-
-	if (vcfg.readOrDefault().fps.Get() != ConfigEnum::ShowFps::OFF) {
-		original_fps_show_state = vcfg.readOrDefault().fps.Get();
-		vcfg.readOrDefault().fps.Set(ConfigEnum::ShowFps::OFF);
+	auto reader = Data::Read(vcfg);
+	if (reader->fps.Get() != ConfigEnum::ShowFps::OFF) {
+		original_fps_show_state = reader->fps.Get();
+		reader->fps.Set(ConfigEnum::ShowFps::OFF);
 	} else {
 		if (original_fps_show_state == ConfigEnum::ShowFps::OFF) {
-			vcfg.load()->fps.Set(ConfigEnum::ShowFps::ON);
+			reader->fps.Set(ConfigEnum::ShowFps::ON);
 		} else {
-			vcfg.load()->fps.Set(original_fps_show_state);
+			reader->fps.Set(original_fps_show_state);
 		}
 	}
 }
 
 inline void BaseUi::SetShowFps(ConfigEnum::ShowFps fps) {
-	auto tmp = vcfg.load();
-	tmp->fps.Set(fps);
+	auto reader = Data::Read(vcfg);
+	reader->fps.Set(fps);
 	original_fps_show_state = fps;
 }
 
 inline void BaseUi::SetPauseWhenFocusLost(bool value) {
-	auto tmp = vcfg.load();
-	tmp->pause_when_focus_lost.Set(value);
+	auto reader = Data::Read(vcfg);
+	reader->pause_when_focus_lost.Set(value);
 }
 
 inline Game_Clock::duration BaseUi::GetFrameLimit() const {
@@ -432,8 +432,8 @@ inline Game_Clock::duration BaseUi::GetFrameLimit() const {
 }
 
 inline void BaseUi::SetFrameLimit(int fps_limit) {
-	auto tmp = vcfg.load();
-	tmp->fps_limit.Set(fps_limit);
+	auto reader = Data::Read(vcfg);
+	reader->fps_limit.Set(fps_limit);
 
 	frame_limit = (fps_limit == 0 ? Game_Clock::duration(0) : Game_Clock::TimeStepFromFps(fps_limit));
 }

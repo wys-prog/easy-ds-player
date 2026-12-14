@@ -25,6 +25,8 @@
 #include "bitmap.h"
 #include "drawable_mgr.h"
 
+#include "platform/compat/special.h"
+
 constexpr int arrow_animation_frames = 20;
 
 Window::Window(Drawable::Flags flags): Drawable(Priority_Window, flags)

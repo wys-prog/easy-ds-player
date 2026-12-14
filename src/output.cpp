@@ -219,7 +219,7 @@ bool Output::TakeScreenshot(std::string_view file) {
 }
 
 bool Output::TakeScreenshot(std::ostream& os) {
-	int scale = Player::player_config.read().screenshot_scale.Get();
+	int scale = Data::Read(Player::player_config)->screenshot_scale.Get();
 	if (scale > 1) {
 		auto& disp = DisplayUi->GetDisplaySurface();
 		auto scaled_disp = Bitmap::Create(disp->GetWidth() * scale, disp->GetHeight() * scale, false);
@@ -233,7 +233,7 @@ bool Output::TakeScreenshot(std::ostream& os) {
 std::string Output::GetScreenshotName(bool is_auto_screenshot) {
 	std::string prefix = is_auto_screenshot ? "auto" : "screenshot";
 
-	if (Player::player_config.read().screenshot_timestamp.Get()) {
+	if (Data::Read(Player::player_config)->screenshot_timestamp.Get()) {
 		std::time_t t = std::time(nullptr);
 		std::tm* tm = std::localtime(&t);
 		prefix += "_" + Utils::FormatDate(tm, Utils::DateFormat_YYYYMMDD_HHMMSS);
@@ -247,7 +247,7 @@ std::string Output::GetNextScreenshotFileName(FilesystemView fs, bool is_auto_sc
 	int index = 0;
 	std::string name = GetScreenshotName(is_auto_screenshot);
 
-	if (Player::player_config.read().screenshot_timestamp.Get()) {
+	if (Data::Read(Player::player_config)->screenshot_timestamp.Get()) {
 		output_path = name + ".png";
 		if (!fs.Exists(output_path)) {
 			return output_path;

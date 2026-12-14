@@ -51,22 +51,23 @@ Scene_Title::Scene_Title() {
 
 void Scene_Title::Start() {
 	Main_Data::game_system->ResetSystemGraphic();
+	auto& game_config = *Data::Read(Player::game_config);
 
 	// Change the resolution of the window
 	if (Player::has_custom_resolution) {
 		Player::ChangeResolution(Player::screen_width, Player::screen_height);
 	} else {
-		switch (DisplayUi->GetConfig().read().game_resolution.Get()) {
+		switch (Data::Read(DisplayUi->GetConfig())->game_resolution.Get()) {
 			case ConfigEnum::GameResolution::Original:
 				Player::ChangeResolution(SCREEN_TARGET_WIDTH, SCREEN_TARGET_HEIGHT);
 				break;
 			case ConfigEnum::GameResolution::Widescreen:
 				Player::ChangeResolution(416, SCREEN_TARGET_HEIGHT);
-				Player::game_config.read().fake_resolution.Set(true);
+				game_config.fake_resolution.Set(true);
 				break;
 			case ConfigEnum::GameResolution::Ultrawide:
 				Player::ChangeResolution(560, SCREEN_TARGET_HEIGHT);
-				Player::game_config.read().fake_resolution.Set(true);
+				game_config.fake_resolution.Set(true);
 				break;
 		}
 	}
@@ -108,7 +109,7 @@ void Scene_Title::Continue(SceneType prev_scene) {
 }
 
 void Scene_Title::TransitionIn(SceneType prev_scene) {
-	if (Game_Battle::battle_test.enabled || !Check2k3ShowTitle() || Player::game_config.read().new_game.Get())
+	if (Game_Battle::battle_test.enabled || !Check2k3ShowTitle() || Data::Read(Player::game_config)->new_game.Get())
 		return;
 
 	if (prev_scene == Scene::Load || Player::hide_title_flag) {
@@ -133,7 +134,7 @@ void Scene_Title::vUpdate() {
 		return;
 	}
 
-	if (!Check2k3ShowTitle() || Player::game_config.read().new_game.Get()) {
+	if (!Check2k3ShowTitle() || Data::Read(Player::game_config)->new_game.Get()) {
 		Player::SetupNewGame();
 		if (Player::debug_flag && Player::hide_title_flag) {
 			Scene::Push(std::make_shared<Scene_Load>());
@@ -235,13 +236,13 @@ void Scene_Title::CreateCommandWindow() {
 	}
 
 	// Set "Translate" based on metadata
-	if (Player::translation.read().HasTranslations() && player_config.lang_select_in_title.Get()) {
+	auto& translation = *Data::Read(Player::translation);
+	if (translation.HasTranslations() && player_config.lang_select_in_title.Get()) {
 		options.push_back(Player::meta->GetExVocabTranslateTitleText());
 		indices.translate = indices.exit;
 		indices.exit++;
 	}
 
-	Player::player_config.store();
 	options.push_back(ToString(lcf::Data::terms.exit_game));
 
 	command_window.reset(new Window_Command(options));
@@ -270,7 +271,7 @@ void Scene_Title::PlayTitleMusic() {
 
 bool Scene_Title::CheckEnableTitleGraphicAndMusic() {
 	return Check2k3ShowTitle() &&
-		!Player::game_config.read().new_game.Get() &&
+		!Data::Read(Player::game_config)->new_game.Get() &&
 		!Game_Battle::battle_test.enabled &&
 		!Player::hide_title_flag;
 }

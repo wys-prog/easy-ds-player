@@ -263,14 +263,21 @@ void Transition::Draw(Bitmap& dst) {
 		break;
 	case TransitionScrollUpIn:
 	case TransitionScrollUpOut:
-		dst.Blit(0, -h * percentage / 100, *screen1, screen1->GetRect(), 255);
-		dst.Blit(0, h - h * percentage / 100, *screen2, screen2->GetRect(), 255);
-		break;
 	case TransitionScrollDownIn:
-	case TransitionScrollDownOut:
-		dst.Blit(0, h * percentage / 100, *screen1, screen1->GetRect(), 255);
-		dst.Blit(0, -h + h * percentage / 100, *screen2, screen2->GetRect(), 255);
-		break;
+	case TransitionScrollDownOut: {
+			const bool up = transition_type == TransitionScrollUpIn ||
+											transition_type == TransitionScrollUpOut;
+
+			const int offset = h * percentage / 100;
+			const int direction = up ? -1 : 1;
+
+			dst.Blit(0, direction * offset,
+					*screen1, screen1->GetRect(), 255);
+
+			dst.Blit(0, -direction * (h - offset),
+					*screen2, screen2->GetRect(), 255);
+			break;
+	}
 	case TransitionScrollLeftIn:
 	case TransitionScrollLeftOut:
 		dst.Blit(-w * percentage / 100, 0, *screen1, screen1->GetRect(), 255);
@@ -283,26 +290,30 @@ void Transition::Draw(Bitmap& dst) {
 		break;
 	case TransitionVerticalCombine:
 	case TransitionVerticalDivision:
-		// If TransitionVerticalCombine, invert percentage and screen:
-		if (transition_type == TransitionVerticalCombine) { percentage = 100 - percentage; }
-		screen_pointer1 = transition_type == TransitionVerticalCombine ? screen2 : screen1;
-		screen_pointer2 = transition_type == TransitionVerticalCombine ? screen1 : screen2;
-
-		dst.Blit(0, -(h / 2) * percentage / 100, *screen_pointer1, Rect(0, 0, w, h / 2), 255);
-		dst.Blit(0, h / 2 + (h / 2) * percentage / 100, *screen_pointer1, Rect(0, h / 2, w, h / 2), 255);
-		dst.Blit(0, h / 2 - (h / 2) * percentage / 100, *screen_pointer2, Rect(0, h / 2 - (h / 2) * percentage / 100, w, h * percentage / 100), 255);
-		break;
 	case TransitionHorizontalCombine:
-	case TransitionHorizontalDivision:
-		// If TransitionHorizontalCombine, invert percentage and screen:
-		if (transition_type == TransitionHorizontalCombine) { percentage = 100 - percentage; }
-		screen_pointer1 = transition_type == TransitionHorizontalCombine ? screen2 : screen1;
-		screen_pointer2 = transition_type == TransitionHorizontalCombine ? screen1 : screen2;
+	case TransitionHorizontalDivision: {
+    const bool vertical = transition_type == TransitionVerticalCombine || transition_type == TransitionVerticalDivision;
+    const bool combine = transition_type == TransitionVerticalCombine || transition_type == TransitionHorizontalCombine;
+    const int length = vertical ? h : w;
+    const int half = length / 2;
 
-		dst.Blit(-(w / 2) * percentage / 100, 0, *screen_pointer1, Rect(0, 0, w / 2, h), 255);
-		dst.Blit(w / 2 + (w / 2) * percentage / 100, 0, *screen_pointer1, Rect(w / 2, 0, w / 2, h), 255);
-		dst.Blit(w / 2 - (w / 2) * percentage / 100, 0, *screen_pointer2, Rect(w / 2 - (w / 2) * percentage / 100, 0, w * percentage / 100, h), 255);
-		break;
+    if (combine) percentage = 100 - percentage;
+
+    screen_pointer1 = combine ? screen2 : screen1;
+    screen_pointer2 = combine ? screen1 : screen2;
+
+    if (vertical) {
+      dst.Blit(0, -half * percentage / 100, *screen_pointer1, Rect(0, 0, w, half), 255);
+      dst.Blit(0, half + half * percentage / 100, *screen_pointer1, Rect(0, half, w, half), 255);
+      dst.Blit(0, half - half * percentage / 100, *screen_pointer2, Rect(0, half - half * percentage / 100, w, h * percentage / 100), 255);
+    } else {
+      dst.Blit(-half * percentage / 100, 0, *screen_pointer1, Rect(0, 0, half, h), 255);
+      dst.Blit(half + half * percentage / 100, 0, *screen_pointer1, Rect(half, 0, half, h), 255);
+      dst.Blit(half - half * percentage / 100, 0, *screen_pointer2, Rect(half - half * percentage / 100, 0, w * percentage / 100, h), 255);
+    }
+
+    break;
+	}
 	case TransitionCrossCombine:
 	case TransitionCrossDivision:
 		// If TransitionCrossCombine, invert percentage and screen:

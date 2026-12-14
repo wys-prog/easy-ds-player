@@ -71,7 +71,7 @@ void Scene_Settings::CreateMainWindow() {
 		{ Window_Settings::eSave,	"<Save Settings>"}
 	});
 
-	if (Player::translation.read().HasTranslations() && Scene::Peek()->type != Scene::Title && Scene::Peek()->type != Scene::LanguageMenu) {
+	if (Data::Read(Player::translation)->HasTranslations() && Scene::Peek()->type != Scene::Title && Scene::Peek()->type != Scene::LanguageMenu) {
 		root_options.insert(root_options.begin() + 3, { Window_Settings::eLanguage, "Language" });
 	}
 
@@ -661,13 +661,13 @@ bool Scene_Settings::SaveConfig(bool silent) {
 		return false;
 	}
 
-	Game_Config cfg;
-	cfg.video = DisplayUi->GetConfig().read();
-	cfg.audio = Audio().GetConfig();
-	cfg.input = Input::GetInputSource()->GetConfig();
-	cfg.player = Player::player_config.read();
+	Game_Config* cfg = new Game_Config();
+	cfg->video = *DisplayUi->GetConfig().load();
+	cfg->audio = Audio().GetConfig();
+	cfg->input = Input::GetInputSource()->GetConfig();
+	cfg->player = *Player::player_config.load();
 
-	cfg.WriteToStream(cfg_out);
+	cfg->WriteToStream(cfg_out);
 
 	AsyncHandler::SaveFilesystem();
 
@@ -676,6 +676,9 @@ bool Scene_Settings::SaveConfig(bool silent) {
 	} else {
 		Output::Info("Configuration saved to {}", cfg_out.GetName());
 	}
+
+	DisplayUi->GetConfig().unload();
+	Player::player_config.unload();
 
 	return true;
 }

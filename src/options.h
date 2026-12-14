@@ -32,6 +32,21 @@
 /** Website shown on the logo scene */
 #define WEBSITE_ADDRESS "easyrpg.org"
 
+#ifdef __NDS__
+/** Targeted screen default width. */
+#define SCREEN_TARGET_WIDTH 256
+
+/** Targeted screen default height. */
+#define SCREEN_TARGET_HEIGHT 192
+
+/** Menus width */
+#define MENU_WIDTH SCREEN_TARGET_WIDTH
+#define MENU_HEIGHT SCREEN_TARGET_HEIGHT
+
+/** MessageBox dimension and offset */
+#define MESSAGE_BOX_WIDTH SCREEN_TARGET_WIDTH
+#define MESSAGE_BOX_HEIGHT 80
+#else
 /** Targeted screen default width. */
 #define SCREEN_TARGET_WIDTH 320
 
@@ -45,6 +60,7 @@
 /** MessageBox dimension and offset */
 #define MESSAGE_BOX_WIDTH 320
 #define MESSAGE_BOX_HEIGHT 80
+#endif
 
 /** Working with hi resolutions. default 16 */
 #define TILE_SIZE 16
@@ -110,10 +126,12 @@
 #  define OUTPUT_FILENAME ORGANIZATION_NAME "-" APPLICATION_NAME ".log"
 #endif
 
+/*
 #define USE_KEYBOARD
 #define USE_MOUSE
 #define USE_JOYSTICK
 #define USE_JOYSTICK_AXIS
 #define USE_TOUCH
+*/
 
 #endif

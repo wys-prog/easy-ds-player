@@ -98,7 +98,7 @@
 #endif
 
 #ifdef __NDS__
-#include "platform/nds/cached.hpp"
+#include "platform/nds/storage.hpp"
 #include <nds.h>
 #endif // __NDS__??
 
@@ -136,14 +136,14 @@ namespace Player {
 	std::shared_ptr<Meta> meta;
 	FileExtGuesser::RPG2KFileExtRemap fileext_map;
 	std::string startup_language;
-	common::Storage<Translation> translation;
+	Data::Storage<Translation> translation;
 	int frames;
 	std::string replay_input_path;
 	std::string record_input_path;
 	std::string command_line;
 	int rng_seed  = -1;
-	common::Storage<Game_ConfigPlayer> player_config;
-	common::Storage<Game_ConfigGame> game_config;
+	Data::Storage<Game_ConfigPlayer> player_config;
+	Data::Storage<Game_ConfigGame> game_config;
 #ifdef EMSCRIPTEN
 	std::string emscripten_game_name;
 #endif
@@ -292,7 +292,7 @@ void Player::MainLoop() {
 	}
 
 	/** Using this would reduce the amount of calls! Even two is too much, when you can have just one! */
-	auto confignow = Player::player_config.read();
+	auto& confignow = *Data::Read(Player::player_config);
 
 	if (confignow.automatic_screenshots.Get() && FileFinder::Game()) {
 		auto diff = std::chrono::duration_cast<std::chrono::seconds>(Game_Clock::now() - last_auto_screenshot);
@@ -427,7 +427,7 @@ int Player::GetFrames() {
 }
 
 void Player::Exit() {
-	if (player_config.read().settings_autosave.Get()) {
+	if (Data::Read(player_config)->settings_autosave.Get()) {
 		Scene_Settings::SaveConfig(true);
 	}
 
@@ -730,7 +730,7 @@ void Player::CreateGameObjects() {
 
 	// Check for translation-related directories and load language names.
 #pragma message("wyswys: Shall yo really put dat in a file???")
-	translation.read().InitTranslations();
+	Data::Read(translation)->InitTranslations();
 
 	std::string game_path = FileFinder::GetFullFilesystemPath(FileFinder::Game());
 	std::string save_path = FileFinder::GetFullFilesystemPath(FileFinder::Save());
@@ -784,7 +784,7 @@ void Player::CreateGameObjects() {
 		exfont_stream = FileFinder::OpenImage(".", "ExFont");
 	}
 
-	auto config = game_config.read();
+	auto config = *Data::Read(game_config);
 	int& engine = config.engine;
 
 #ifndef EMSCRIPTEN
@@ -841,7 +841,6 @@ void Player::CreateGameObjects() {
 	Output::Debug("Engine configured as: 2k={} 2k3={} MajorUpdated={} Eng={}", Player::IsRPG2k(), Player::IsRPG2k3(), Player::IsMajorUpdatedVersion(), Player::IsEnglish());
 
 	Main_Data::filefinder_rtp = std::make_unique<FileFinder_RTP>(no_rtp_flag, no_rtp_warning_flag, rtp_path);
-	auto& configref = *game_config.load();
 
 	if (!config.patch_override) {
 		if (!FileFinder::Game().FindFile("harmony.dll").empty()) {
@@ -887,16 +886,16 @@ void Player::UpdateTitle(std::string new_game_title) {
 		game_title = new_game_title;
 	}
 
-	std::stringstream title;
+	std::string title;
 	if (!game_title.empty()) {
 		Output::Debug("Loading game {}", game_title);
-		title << new_game_title << " - ";
+		title += new_game_title + " - ";
 		Input::AddRecordingData(Input::RecordingData::GameTitle, game_title);
 	} else {
 		Output::Debug("Could not read game title.");
 	}
-	title << GAME_TITLE;
-	DisplayUi->SetTitle(title.str());
+	title += GAME_TITLE;
+	DisplayUi->SetTitle(title);
 }
 
 bool Player::ChangeResolution(int width, int height) {
@@ -940,8 +939,9 @@ void Player::ResetGameObjects() {
 	Main_Data::game_switches->SetLowerLimit(lcf::Data::switches.size());
 
 	auto min_var = lcf::Data::system.easyrpg_variable_min_value;
+	auto& game_config = *Data::Read(Player::game_config);
 	if (min_var == 0) {
-		if ((Player::game_config.read().patch_maniac.Get() & 1) == 1) {
+		if ((game_config.patch_maniac.Get() & 1) == 1) {
 			min_var = std::numeric_limits<Game_Variables::Var_t>::min();
 		} else {
 			min_var = Player::IsRPG2k3() ? Game_Variables::min_2k3 : Game_Variables::min_2k;
@@ -949,7 +949,7 @@ void Player::ResetGameObjects() {
 	}
 	auto max_var = lcf::Data::system.easyrpg_variable_max_value;
 	if (max_var == 0) {
-		if ((Player::game_config.read().patch_maniac.Get() & 1) == 1) {
+		if ((game_config.patch_maniac.Get() & 1) == 1) {
 			max_var = std::numeric_limits<Game_Variables::Var_t>::max();
 		} else {
 			max_var = Player::IsRPG2k3() ? Game_Variables::max_2k3 : Game_Variables::max_2k;

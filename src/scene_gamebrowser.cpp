@@ -60,7 +60,7 @@ void Scene_GameBrowser::Continue(SceneType /* prev_scene */) {
 	Player::game_title = "";
 	Player::game_title_original = "";
 
-	Player::translation.read().Reset();
+	Data::Read(Player::translation)->Reset();
 
 	Font::ResetDefault();
 

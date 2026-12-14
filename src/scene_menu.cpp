@@ -77,13 +77,14 @@ void Scene_Menu::vUpdate() {
 void Scene_Menu::CreateCommandWindow() {
 	// Create Options Window
 	std::vector<std::string> options;
+	auto& player_config = *Data::Read(Player::player_config);
 
 	if (Player::IsRPG2k()) {
 		command_options.push_back(Item);
 		command_options.push_back(Skill);
 		command_options.push_back(Equipment);
 		command_options.push_back(Save);
-		if (Player::player_config.read().settings_in_menu.Get()) {
+		if (player_config.settings_in_menu.Get()) {
 			command_options.push_back(Settings);
 		}
 		if (Player::debug_flag) {
@@ -109,7 +110,7 @@ void Scene_Menu::CreateCommandWindow() {
 					break;
 				}
 		}
-		if (Player::player_config.read().settings_in_menu.Get()) {
+		if (player_config.settings_in_menu.Get()) {
 			command_options.push_back(Settings);
 		}
 		if (Player::debug_flag) {
