@@ -246,10 +246,12 @@ void Scene_Menu::UpdateCommand() {
 			Main_Data::game_system->SePlay(Main_Data::game_system->GetSystemSE(Game_System::SFX_Decision));
 			Scene::Push(std::make_shared<Scene_Settings>());
 			break;
+#ifndef __NDS__
 		case Debug:
 			Main_Data::game_system->SePlay(Main_Data::game_system->GetSystemSE(Main_Data::game_system->SFX_Decision));
 			Scene::Push(std::make_shared<Scene_Debug>());
 			break;
+#endif
 		case Quit:
 			Main_Data::game_system->SePlay(Main_Data::game_system->GetSystemSE(Main_Data::game_system->SFX_Decision));
 			Scene::Push(std::make_shared<Scene_End>());

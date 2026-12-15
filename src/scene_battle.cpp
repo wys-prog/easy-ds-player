@@ -597,10 +597,12 @@ void Scene_Battle::ActionSelectedCallback(Game_Battler* for_battler) {
 }
 
 bool Scene_Battle::CallDebug() {
+#ifndef __NDS__
 	if (Player::debug_flag) {
 		Scene::Push(std::make_shared<Scene_Debug>());
 		return true;
 	}
+#endif
 	return false;
 }
 

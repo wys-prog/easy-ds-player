@@ -72,7 +72,9 @@ Scene_Map::~Scene_Map() {
 }
 
 void Scene_Map::Start() {
+#ifndef __NDS__
 	Scene_Debug::ResetPrevIndices();
+#endif
 	spriteset.reset(new Spriteset_Map());
 	message_window.reset(new Window_Message(Player::message_box_offset_x, Player::screen_height - MESSAGE_BOX_HEIGHT, MESSAGE_BOX_WIDTH, MESSAGE_BOX_HEIGHT));
 
@@ -295,6 +297,7 @@ void Scene_Map::UpdateSceneCalling() {
 		}
 	}
 
+#ifndef __NDS__
 	if (Player::debug_flag) {
 		if (call == nullptr && Input::IsTriggered(Input::DEBUG_MENU)) {
 			call = std::make_shared<Scene_Debug>();
@@ -304,6 +307,7 @@ void Scene_Map::UpdateSceneCalling() {
 			call = std::make_shared<Scene_Save>();
 		}
 	}
+#endif
 
 	if (call != nullptr) {
 		Scene::Push(std::move(call));

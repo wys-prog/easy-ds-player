@@ -804,9 +804,11 @@ bool Game_Interpreter_Map::CommandOpenSaveMenu(lcf::rpg::EventCommand const& com
 	case 4: // Settings menu
 		return CmdSetup<&Game_Interpreter_Map::CommandOpenVideoOptions, 100>(com);
 	case 5: // Debug menu
+#ifndef __NDS__
 		// const int pause_while_debugging = com.parameters[1]; // unused in our ingame debug screen.
 		Scene::instance->SetRequestedScene(std::make_shared<Scene_Debug>());
 		++index;
+#endif
 		return false;
 	case 6: // License information menu
 		// TODO Implement license information menu

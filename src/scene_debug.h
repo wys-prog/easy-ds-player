@@ -18,6 +18,8 @@
 #ifndef EP_SCENE_DEBUG_H
 #define EP_SCENE_DEBUG_H
 
+#ifndef __NDS__
+
 // Headers
 #include <vector>
 #include "scene.h"
@@ -232,5 +234,7 @@ constexpr Window_VarList::Mode Scene_Debug::GetWindowMode(Mode mode) {
 			return Window_VarList::eNone;
 	}
 }
+
+#endif
 
 #endif

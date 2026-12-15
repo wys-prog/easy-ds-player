@@ -15,6 +15,8 @@
  * along with EasyRPG Player. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#ifndef __NDS__
+
 // Headers
 #include <vector>
 #include <sstream>
@@ -1307,3 +1309,5 @@ lcf::rpg::SaveEventExecFrame& Scene_Debug::GetSelectedInterpreterFrameFromUiStat
 	}
 	return empty;
 }
+
+#endif
