@@ -13,3 +13,13 @@
  * This file is depending on EasyRPG-Player (https://github.com/EasyRPG/Player), and may not be used in a context
  * that does not accords with Player's usage policies.
  */
+
+#include "input_buttons.h"
+#include "keys.h"
+#include "game_config.h"
+
+Input::ButtonMappingArray Input::GetDefaultButtonMappings() { return {}; }
+void Input::GetSupportedConfig(Game_ConfigInput&) {}
+Input::KeyNamesArray Input::GetInputKeyNames() {
+	return {};
+}
