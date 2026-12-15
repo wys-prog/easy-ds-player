@@ -21,11 +21,11 @@
 
 #include "player.h"
 
-#pragma message ("NDS BUILD (gen main)")
+#pragma message("Building an NDS main!")
 
 int main (void) ITCM_CODE;
 
-int main () {
+int main (void) {
   consoleDemoInit();
   
   if (! fatInitDefault()) crash("cannot init libfat!");

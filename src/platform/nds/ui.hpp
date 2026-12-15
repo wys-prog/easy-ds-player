@@ -27,7 +27,10 @@ namespace NinDS {
   public:
     NinUi(long int&, long int&, const Game_Config &cfg): BaseUi(cfg) {}
 
-    void UpdateDisplay (void) override {}
+    void UpdateDisplay (void) override {
+      
+
+    }
 
     bool ProcessEvents (void) override { return false; }
 

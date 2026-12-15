@@ -19,7 +19,9 @@
 #include "game_config.h"
 
 Input::ButtonMappingArray Input::GetDefaultButtonMappings() { return {}; }
+
 void Input::GetSupportedConfig(Game_ConfigInput&) {}
+
 Input::KeyNamesArray Input::GetInputKeyNames() {
 	return {};
 }
