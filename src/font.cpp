@@ -84,8 +84,12 @@ namespace {
 				return wqy;
 			}
 		}
+#ifndef __NDS__
 		auto* gothic = find_glyph(SHINONOME_GOTHIC, code);
 		return gothic != NULL ? gothic : find_fallback_glyph(code);
+		#else
+		return find_fallback_glyph(code);
+#endif
 	}
 
 	BitmapFontGlyph const* find_mincho_glyph(char32_t code) {
