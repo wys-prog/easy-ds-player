@@ -404,13 +404,13 @@ Bitmap::Bitmap(void *pixels, int width, int height, int pitch, const DynamicForm
 	for (int y = 0; y < height; ++y) {
 		const uint8_t* row = src + static_cast<size_t>(y) * pitch;
 		for (int x = 0; x < width; ++x) {
-			Color c;
+			uint8_t r, g, b, a;
 			format.uint32_to_rgba(LoadPixelBits(row + static_cast<size_t>(x) * bytes, bytes),
-								  c.red, c.green, c.blue, c.alpha);
-			if (!has_alpha) {
-				c.alpha = 255;
-			}
-			buff[static_cast<size_t>(y) * width + x] = c;
+								  r, g, b, a);
+			
+									if (!has_alpha) 	a = 255;
+
+			buff[static_cast<size_t>(y) * width + x] = Color(r, g, b, a);;
 		}
 	}
 }
@@ -711,7 +711,11 @@ void Bitmap::HueChangeBlit(int x, int y, Bitmap const& src, Rect const& src_rect
 
 	for (Color& c : tmp.buff) {
 		if (c.alpha > 0) {
-			RGB_adjust_HSL(c.red, c.green, c.blue, hue);
+			uint8_t r, g, b;
+			RGB_adjust_HSL(r, g, b, hue);
+			c.red = r;
+			c.green = g;
+			c.blue = b;
 		}
 	}
 

@@ -1,4 +1,11 @@
 {
+    find_program_devkitarm_arch_arm64_plat_macosx_checktoolcxx = {
+        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"
+    },
+    find_programver = {
+        ["/opt/homebrew/bin/zig"] = "0.17.1",
+        ["/usr/local/share/dotnet/dotnet"] = "9.0.307"
+    },
     ["find_gcc_versioninfo_/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"] = "arm-none-eabi-gcc (devkitARM) 16.1.0\
 Copyright (C) 2026 Free Software Foundation, Inc.\
 This is free software; see the source for copying conditions.  There is NO\
@@ -11,41 +18,103 @@ This is free software; see the source for copying conditions.  There is NO\
 warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\
 \
 ",
-    find_program_devkitarm_arch_arm64_plat_macosx_checktoolcc = {
-        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"
+    find_program = {
+        nim = false,
+        zig = "/opt/homebrew/bin/zig",
+        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++",
+        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc",
+        dotnet = "/usr/local/share/dotnet/dotnet"
     },
-    find_program_devkitarm_arch_arm64_plat_macosx_checktoolcxx = {
-        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"
+    ["lib.detect.has_flags"] = {
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx_cxflags__-MMD -MF"] = true,
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc__cc___-fPIC"] = true,
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx_cxflags__-fdiagnostics-color=always"] = true,
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx___-fPIC"] = true,
+        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx_cxflags__-Wno-gnu-line-marker -Werror"] = true
     },
     ["detect.sdks.find_xcode"] = {
         xcode = {
+            sdkver = "27.0",
             target_minver = "27.0",
-            sdkdir = "/Applications/Xcode.app",
-            sdkver = "27.0"
+            sdkdir = "/Applications/Xcode.app"
         }
+    },
+    ["core.tools.gcc.has_cflags"] = {
+        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc_"] = {
+            ["-Xassembler"] = true,
+            ["-pass-exit-codes"] = true,
+            ["--version"] = true,
+            ["-o"] = true,
+            ["-print-libgcc-file-name"] = true,
+            ["-v"] = true,
+            ["-dumpmachine"] = true,
+            ["-x"] = true,
+            ["-Xpreprocessor"] = true,
+            ["--param"] = true,
+            ["-print-sysroot"] = true,
+            ["-pie"] = true,
+            ["-pipe"] = true,
+            ["-Xlinker"] = true,
+            ["-dumpspecs"] = true,
+            ["-print-multi-directory"] = true,
+            ["-E"] = true,
+            ["-time"] = true,
+            ["-S"] = true,
+            ["-print-multi-os-directory"] = true,
+            ["-print-search-dirs"] = true,
+            ["-print-multi-lib"] = true,
+            ["-B"] = true,
+            ["-print-multiarch"] = true,
+            ["-save-temps"] = true,
+            ["-dumpversion"] = true,
+            ["--target-help"] = true,
+            ["--help"] = true,
+            ["-no-canonical-prefixes"] = true,
+            ["-c"] = true,
+            ["-shared"] = true,
+            ["-print-sysroot-headers-suffix"] = true
+        },
+        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++_"] = {
+            ["-Xassembler"] = true,
+            ["-pass-exit-codes"] = true,
+            ["--version"] = true,
+            ["-o"] = true,
+            ["-print-libgcc-file-name"] = true,
+            ["-v"] = true,
+            ["-dumpmachine"] = true,
+            ["-x"] = true,
+            ["-Xpreprocessor"] = true,
+            ["--param"] = true,
+            ["-print-sysroot"] = true,
+            ["-pie"] = true,
+            ["-pipe"] = true,
+            ["-Xlinker"] = true,
+            ["-dumpspecs"] = true,
+            ["-print-multi-directory"] = true,
+            ["-E"] = true,
+            ["-time"] = true,
+            ["-S"] = true,
+            ["-print-multi-os-directory"] = true,
+            ["-print-search-dirs"] = true,
+            ["-print-multi-lib"] = true,
+            ["-B"] = true,
+            ["-print-multiarch"] = true,
+            ["-save-temps"] = true,
+            ["-dumpversion"] = true,
+            ["--target-help"] = true,
+            ["--help"] = true,
+            ["-no-canonical-prefixes"] = true,
+            ["-c"] = true,
+            ["-shared"] = true,
+            ["-print-sysroot-headers-suffix"] = true
+        }
+    },
+    find_program_devkitarm_arch_arm64_plat_macosx_checktoolcc = {
+        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"
     },
     ["detect.sdks.find_dotnet"] = {
         dotnet = {
-            bindir = "/usr/local/share/dotnet",
-            sdkdir = "/usr/local/share/dotnet/sdk/9.0.307",
-            runtimes = {
-                {
-                    version = "8.0.12",
-                    name = "Microsoft.AspNetCore.App"
-                },
-                {
-                    version = "9.0.11",
-                    name = "Microsoft.AspNetCore.App"
-                },
-                {
-                    version = "8.0.12",
-                    name = "Microsoft.NETCore.App"
-                },
-                {
-                    version = "9.0.11",
-                    name = "Microsoft.NETCore.App"
-                }
-            },
+            version = "9.0.307",
             sdks = {
                 {
                     version = "8.0.405",
@@ -56,96 +125,27 @@ warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\
                     directory = "/usr/local/share/dotnet/sdk/9.0.307"
                 }
             },
-            version = "9.0.307",
-            sdkver = "9.0.307"
-        }
-    },
-    find_programver = {
-        ["/opt/homebrew/bin/zig"] = "0.17.1",
-        ["/usr/local/share/dotnet/dotnet"] = "9.0.307"
-    },
-    ["lib.detect.has_flags"] = {
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx_cxflags__-MMD -MF"] = true,
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx___-fPIC"] = true,
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx_cxflags__-fdiagnostics-color=always"] = true,
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++__cxx_cxflags__-Wno-gnu-line-marker -Werror"] = true,
-        ["macosx_arm64_/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc__cc___-fPIC"] = true
-    },
-    find_program = {
-        zig = "/opt/homebrew/bin/zig",
-        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++",
-        nim = false,
-        dotnet = "/usr/local/share/dotnet/dotnet",
-        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"] = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc"
-    },
-    ["core.tools.gcc.has_cflags"] = {
-        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc_"] = {
-            ["-dumpmachine"] = true,
-            ["-print-sysroot-headers-suffix"] = true,
-            ["-pie"] = true,
-            ["-print-multi-lib"] = true,
-            ["-print-sysroot"] = true,
-            ["-v"] = true,
-            ["-print-search-dirs"] = true,
-            ["-S"] = true,
-            ["-print-multi-directory"] = true,
-            ["-E"] = true,
-            ["-B"] = true,
-            ["--version"] = true,
-            ["--target-help"] = true,
-            ["-print-multi-os-directory"] = true,
-            ["-Xlinker"] = true,
-            ["-print-libgcc-file-name"] = true,
-            ["-pass-exit-codes"] = true,
-            ["-time"] = true,
-            ["-print-multiarch"] = true,
-            ["-c"] = true,
-            ["-pipe"] = true,
-            ["-save-temps"] = true,
-            ["-dumpversion"] = true,
-            ["-x"] = true,
-            ["-no-canonical-prefixes"] = true,
-            ["-dumpspecs"] = true,
-            ["-shared"] = true,
-            ["--help"] = true,
-            ["-Xpreprocessor"] = true,
-            ["--param"] = true,
-            ["-o"] = true,
-            ["-Xassembler"] = true
-        },
-        ["/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++_"] = {
-            ["-dumpmachine"] = true,
-            ["-print-sysroot-headers-suffix"] = true,
-            ["-pie"] = true,
-            ["-print-multi-lib"] = true,
-            ["-print-sysroot"] = true,
-            ["-v"] = true,
-            ["-print-search-dirs"] = true,
-            ["-S"] = true,
-            ["-print-multi-directory"] = true,
-            ["-E"] = true,
-            ["-B"] = true,
-            ["--version"] = true,
-            ["--target-help"] = true,
-            ["-print-multi-os-directory"] = true,
-            ["-Xlinker"] = true,
-            ["-print-libgcc-file-name"] = true,
-            ["-pass-exit-codes"] = true,
-            ["-time"] = true,
-            ["-print-multiarch"] = true,
-            ["-c"] = true,
-            ["-pipe"] = true,
-            ["-save-temps"] = true,
-            ["-dumpversion"] = true,
-            ["-x"] = true,
-            ["-no-canonical-prefixes"] = true,
-            ["-dumpspecs"] = true,
-            ["-shared"] = true,
-            ["--help"] = true,
-            ["-Xpreprocessor"] = true,
-            ["--param"] = true,
-            ["-o"] = true,
-            ["-Xassembler"] = true
+            sdkdir = "/usr/local/share/dotnet/sdk/9.0.307",
+            runtimes = {
+                {
+                    name = "Microsoft.AspNetCore.App",
+                    version = "8.0.12"
+                },
+                {
+                    name = "Microsoft.AspNetCore.App",
+                    version = "9.0.11"
+                },
+                {
+                    name = "Microsoft.NETCore.App",
+                    version = "8.0.12"
+                },
+                {
+                    name = "Microsoft.NETCore.App",
+                    version = "9.0.11"
+                }
+            },
+            sdkver = "9.0.307",
+            bindir = "/usr/local/share/dotnet"
         }
     }
 }

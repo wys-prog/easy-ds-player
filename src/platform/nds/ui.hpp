@@ -16,23 +16,30 @@
 
 #pragma once
 
-#include <nds.h>
 #include <cstdio>
 #include "baseui.h"
+
+#include "ndsui.hpp"
 
 namespace NinDS {
   class NinUi: public BaseUi {
   private:
-
   public:
-    NinUi(long int&, long int&, const Game_Config &cfg): BaseUi(cfg) {}
-
-    void UpdateDisplay (void) override {
-      
-
+    NinUi(long int&, long int&, const Game_Config &cfg): BaseUi(cfg) {
+      GraphicSoftware::init();
     }
 
-    bool ProcessEvents (void) override { return false; }
+    void UpdateDisplay (void) override {
+      /** This looks UGLY. */
+      Color* pixels = (Color*)this->main_surface->pixels();
+      GraphicSoftware::drawImage(0, 0, 191, 255, pixels);
+
+      swiWaitForVBlank();
+    }
+
+    bool ProcessEvents (void) override {
+      return true;
+    }
 
     bool HandleErrorOutput(const std::string& msg) override {
       printf("err: %s", msg.c_str());

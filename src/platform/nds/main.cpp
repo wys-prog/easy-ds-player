@@ -27,7 +27,8 @@ int main (void) ITCM_CODE;
 
 int main (void) {
   consoleDemoInit();
-  
+  puts("easy-ds-player...");
+
   if (! fatInitDefault()) crash("cannot init libfat!");
 
   Player::Init({});
