@@ -23,13 +23,13 @@
 
 #pragma message("Building an NDS main!")
 
-int main (void) ITCM_CODE;
-
 int main (void) {
   consoleDemoInit();
-  puts("easy-ds-player...");
+  defaultExceptionHandler();
 
   if (! fatInitDefault()) crash("cannot init libfat!");
+  
+  iprintf("easy-ds-player...");
 
   Player::Init({});
   Player::Run();

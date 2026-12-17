@@ -1,7 +1,7 @@
 {
-    recheck = false,
     mtimes = {
-        ["xmake.lua"] = 1797324933.7189794
+        ["xmake.lua"] = 1797544675.9470906
     },
-    options = { }
+    options = { },
+    recheck = false
 }

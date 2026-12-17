@@ -84,6 +84,7 @@ add_cxxflags(
   "-fno-threadsafe-statics",
   "-mthumb",
   "-mthumb-interwork",
+  "-g",
   { force = true }
 )
 
