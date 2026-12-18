@@ -83,8 +83,8 @@ add_cxxflags(
   "-fvisibility=hidden",
   "-fno-threadsafe-statics",
   "-mthumb",
-  "-mthumb-interwork",
-  "-g",
+  "-g3",
+  "-fno-omit-frame-pointer",
   { force = true }
 )
 

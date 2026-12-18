@@ -170,7 +170,9 @@ FilesystemView Game_Config::GetGlobalConfigFilesystem() {
 			path = FileFinder::MakePath(dir, "easyrpg-player");
 		}
 #elif defined(__ANDROID__)
-		// Never called, passed as argument on startup
+// Never called, passed as argument on startup
+#elif defined(__NDS__)
+		path = "fat:/data/easyrpg-player";
 #elif defined(_WIN32)
 		PWSTR knownPath;
 		const auto hresult = SHGetKnownFolderPath(FOLDERID_RoamingAppData, 0, nullptr, &knownPath);

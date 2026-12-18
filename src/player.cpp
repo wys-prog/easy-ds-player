@@ -86,6 +86,8 @@
 #include "message_overlay.h"
 #include "audio_midi.h"
 
+#include "scene_gamebrowser.h"
+
 #include "platform/compat/special.h"
 
 #if defined(__ANDROID__) && !defined(USE_LIBRETRO)
@@ -226,7 +228,9 @@ void Player::Run() WELL_PLACED_FUNC;
 void Player::Run() {
 	Instrumentation::Init("EasyRPG-Player");
 
-	Scene::Push(std::make_shared<Scene_Logo>());
+	#warning "you may change this."
+	//Scene::Push(std::make_shared<Scene_Logo>());
+	Scene::Push(std::make_shared<Scene_GameBrowser>());
 	Graphics::UpdateSceneCallback();
 
 	reset_flag = false;

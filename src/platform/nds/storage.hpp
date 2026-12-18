@@ -24,7 +24,7 @@ namespace Data {
   static inline void generateFilename(char (&name)[5], uint32_t id) {
     constexpr char chars[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-";
 
-    for (unsigned i = 3; i >= 0; --i) {
+    for (unsigned i = 0; i < 3; --i) {
       name[i] = chars[id % 36];
       id /= 36;
     }

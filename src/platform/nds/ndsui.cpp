@@ -29,7 +29,7 @@ namespace NinDS::GraphicSoftware {
     REG_DISPCNT = MODE_FB0;
     vramSetBankA(VRAM_A_LCD);
 
-    clear(Color(0, 0xFF, 0xB, 0));
+    clear(Color(0xFF, 0, 0, 0));
   }
 
   void clear (col16 col) {

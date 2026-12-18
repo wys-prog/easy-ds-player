@@ -39,7 +39,7 @@
 #include "util_macro.h"
 #include "bitmap_hslrgb.h"
 
-namespace {
+namespace NinDS::__ninds_ep_impl {
 
 using BlendMode = Bitmap::BlendMode;
 
@@ -349,7 +349,9 @@ inline uint32_t LoadPixelBits(const uint8_t* p, int bytes) {
 	return v;
 }
 
-} // anonymous namespace
+}
+
+using namespace NinDS::__ninds_ep_impl;
 
 BitmapRef Bitmap::Create(int width, int height, const Color& color) {
 	BitmapRef surface = Bitmap::Create(width, height, true);
@@ -1217,7 +1219,9 @@ void Bitmap::Clear() {
 }
 
 void Bitmap::ClearRect(Rect const& dst_rect) {
+	puts("DEBUG");
 	const Rect dr = Intersect(dst_rect, GetRect());
+	puts("DEBUG2");
 	for (int y = dr.y; y < dr.y + dr.height; ++y) {
 		Color* row = buff.data() + static_cast<size_t>(y) * _width;
 		std::fill(row + dr.x, row + dr.x + dr.width, Color());
