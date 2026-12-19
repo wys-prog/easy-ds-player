@@ -635,7 +635,7 @@ private:
   int original_bpp;
 
   bool read_only = false;
-  std::vector<Color> buff;
+  std::vector<Color> buff{};
   int _width, _height, _pitch;
 
   bool IsInside(int x, int y) const {

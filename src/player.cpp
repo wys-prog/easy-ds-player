@@ -119,7 +119,7 @@ namespace Player {
 	bool exit_flag = false;
 	bool reset_flag = false;
 	bool debug_flag;
-	bool hide_title_flag; 
+	bool hide_title_flag;
 	int load_game_id;
 	unsigned short party_x_position;
 	unsigned short party_y_position;
@@ -228,9 +228,7 @@ void Player::Run() WELL_PLACED_FUNC;
 void Player::Run() {
 	Instrumentation::Init("EasyRPG-Player");
 
-	#warning "you may change this."
-	//Scene::Push(std::make_shared<Scene_Logo>());
-	Scene::Push(std::make_shared<Scene_GameBrowser>());
+	Scene::Push(std::make_shared<Scene_Logo>());
 	Graphics::UpdateSceneCallback();
 
 	reset_flag = false;

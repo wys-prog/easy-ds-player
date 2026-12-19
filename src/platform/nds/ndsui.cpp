@@ -17,6 +17,7 @@
 #include "ndsui.hpp"
 
 #include <nds.h>
+#include "upgrade/colorcache.hpp"
 
 namespace NinDS::GraphicSoftware {
   col16* framebuffer = (col16*)0x06800000;
@@ -28,8 +29,12 @@ namespace NinDS::GraphicSoftware {
   void init (void) {
     REG_DISPCNT = MODE_FB0;
     vramSetBankA(VRAM_A_LCD);
+    auto pixels = NCoco::load("fat:/data/easyrpg-player/logo.ncco").pixels.data();
+    if (! pixels) {
+      clear(Color(0xE&0x1F, 0, 0xA&0x1F, 0xFF&0x1F));
+    }
 
-    clear(Color(0xFF, 0, 0, 0));
+    drawImage(0, 0, 192, 256, pixels);
   }
 
   void clear (col16 col) {

@@ -66,11 +66,14 @@ namespace {
 	// This is the last-resort function for finding a glyph, all the other fonts should fallback on it.
 	// It tries to display a WenQuanYi glyph, and if it's not found, returns a replacement glyph.
 	BitmapFontGlyph const* find_fallback_glyph(char32_t code) {
+		#ifndef __NDS__
 		auto* wqy = find_glyph(BITMAPFONT_WQY, code);
 		if (wqy != NULL) {
 			return wqy;
 		}
-		else {
+		else 
+		#endif
+		{
 			static BitmapFontGlyph const replacement_glyph = { 65533, true, { 96, 240, 504, 924, 1902, 3967, 4031, 1982, 1020, 440, 240, 96 } };
 			Output::Debug("glyph not found: {:#x}", uint32_t(code));
 			return &replacement_glyph;
@@ -78,13 +81,13 @@ namespace {
 	}
 
 	BitmapFontGlyph const* find_gothic_glyph(char32_t code) {
+#ifndef __NDS__
 		if (Player::IsCP936()) {
 			auto* wqy = find_glyph(BITMAPFONT_WQY, code);
 			if (wqy != NULL) {
 				return wqy;
 			}
 		}
-#ifndef __NDS__
 		auto* gothic = find_glyph(SHINONOME_GOTHIC, code);
 		return gothic != NULL ? gothic : find_fallback_glyph(code);
 		#else
@@ -93,12 +96,14 @@ namespace {
 	}
 
 	BitmapFontGlyph const* find_mincho_glyph(char32_t code) {
+#ifndef __NDS__
 		if (Player::IsCP936()) {
 			auto* wqy = find_glyph(BITMAPFONT_WQY, code);
 			if (wqy != NULL) {
 				return wqy;
 			}
 		}
+#endif
 		auto* mincho = find_glyph(SHINONOME_MINCHO, code);
 		return mincho == NULL ? find_gothic_glyph(code) : mincho;
 	}

@@ -22,6 +22,8 @@
 #include "player.h"
 #include "ui.hpp"
 
+#include "ndsui.hpp"
+
 #pragma message("Building an NDS main!")
 
 int main (void) {
@@ -30,6 +32,7 @@ int main (void) {
   if (! fatInitDefault()) crash("cannot init libfat!");
   
   iprintf("easy-ds-player...\n");
+
 
   Player::Init({});
   Player::Run();

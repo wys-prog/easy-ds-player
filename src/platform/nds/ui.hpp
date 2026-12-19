@@ -18,6 +18,7 @@
 
 #include <cstdio>
 #include "baseui.h"
+#include "bitmap.h"
 
 #include "ndsui.hpp"
 
@@ -25,15 +26,15 @@ namespace NinDS {
   class NinUi: public BaseUi {
   private:
   public:
-    NinUi(long int&, long int&, const Game_Config &cfg): BaseUi(cfg) {
+    NinUi(long int& x, long int& y, const Game_Config &cfg): BaseUi(cfg) {
       GraphicSoftware::init();
+      main_surface = Bitmap::Create(x, y, false);
     }
 
     void UpdateDisplay (void) override {
       /** This looks UGLY. */
-      GraphicSoftware::clear(Color(0xFF, 0, 0, 0));
-      //Color* pixels = (Color*)this->main_surface->pixels();
-      //GraphicSoftware::drawImage(0, 0, 191, 255, pixels);
+      Color* pixels = (Color*)this->main_surface->pixels();
+      GraphicSoftware::drawImage(0, 0, 191, 255, pixels);
 
       swiWaitForVBlank();
     }

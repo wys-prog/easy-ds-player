@@ -212,6 +212,7 @@ void Scene::MainFunction() {
 }
 
 void Scene::Start() {
+	iprintf(__func__);
 }
 
 void Scene::Continue(SceneType /* prev_scene */) {

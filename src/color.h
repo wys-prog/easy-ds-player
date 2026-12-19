@@ -42,19 +42,6 @@ public:
 	 */
 	constexpr Color(uint8_t red, uint8_t green, uint8_t blue, uint8_t alpha);
 
-#ifdef __NDS__
-	/** Red component. */
-	uint8_t red: 5 = 0;
-
-	/** Green component. */
-	uint8_t green: 5 = 0;
-
-	/** Blue component. */
-	uint8_t blue: 5 = 0;
-
-	/** Alpha component. */
-	uint8_t alpha: 1 = 0;
-#else
 	/** Red component. */
 	uint8_t red = 0;
 

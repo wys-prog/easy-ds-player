@@ -7,6 +7,7 @@
 #include <array>
 #include "bitmapfont_glyph.h"
 
+#ifndef __NDS__
 constexpr const std::array<BitmapFontGlyph,20941> BITMAPFONT_WQY = {{
 	{ 32, false, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
 	{ 19968, true, { 0, 0, 0, 0, 512, 2047, 0, 0, 0, 0, 0, 0 } },
@@ -20951,4 +20952,5 @@ constexpr const std::array<BitmapFontGlyph,20941> BITMAPFONT_WQY = {{
 	{ 40907, true, { 130, 2036, 143, 2036, 556, 998, 333, 2036, 548, 548, 996, 0 } },
 }};
 
+#endif
 #endif

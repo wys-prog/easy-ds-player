@@ -37,6 +37,10 @@
 #include <ctime>
 #include <memory>
 
+#ifdef __NDS__
+#include "platform/nds/upgrade/colorcache.hpp"
+#endif
+
 Scene_Logo::Scene_Logo() :
 	frame_counter(0) {
 	type = Scene::Logo;
@@ -55,8 +59,10 @@ Scene_Logo::Scene_Logo(std::vector<std::vector<uint8_t>> logos, unsigned current
 void Scene_Logo::Start() {
 	if (!skip_logos) {
 		logo_img = LoadLogo();
-		DrawTextOnLogo(false);
-		DrawLogo(logo_img);
+		if (logo_img) {
+			DrawTextOnLogo(false);
+			DrawLogo(logo_img);
+		}
 	}
 }
 
@@ -156,6 +162,7 @@ bool Scene_Logo::DetectGame() {
 }
 
 BitmapRef Scene_Logo::LoadLogo() {
+#ifndef __NDS__
 	BitmapRef current_logo;
 	std::time_t t = std::time(nullptr);
 	std::tm* tm = std::localtime(&t);
@@ -175,6 +182,9 @@ BitmapRef Scene_Logo::LoadLogo() {
 	}
 
 	return current_logo;
+#else
+	return NinDS::NCoco::loadRef("fat:/data/easyrpg-player/logo.ncco");
+#endif
 }
 
 void Scene_Logo::DrawLogo(BitmapRef logo_img) {

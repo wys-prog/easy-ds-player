@@ -560,9 +560,11 @@ void Bitmap::SetFont(FontRef new_font) { font = std::move(new_font); }
 void* Bitmap::pixels() {
 	return buff.empty() ? nullptr : static_cast<void*>(buff.data());
 }
+
 void const* Bitmap::pixels() const {
 	return buff.empty() ? nullptr : static_cast<const void*>(buff.data());
 }
+
 int Bitmap::bpp() const { return static_cast<int>(sizeof(Color)); }
 int Bitmap::width() const { return _width; }
 int Bitmap::height() const { return _height; }
@@ -1219,9 +1221,7 @@ void Bitmap::Clear() {
 }
 
 void Bitmap::ClearRect(Rect const& dst_rect) {
-	puts("DEBUG");
 	const Rect dr = Intersect(dst_rect, GetRect());
-	puts("DEBUG2");
 	for (int y = dr.y; y < dr.y + dr.height; ++y) {
 		Color* row = buff.data() + static_cast<size_t>(y) * _width;
 		std::fill(row + dr.x, row + dr.x + dr.width, Color());
