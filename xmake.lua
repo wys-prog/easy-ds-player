@@ -42,6 +42,8 @@ add_files("src/*.cpp")
 add_files("src/platform/nds/**.cpp")
 add_files("src/platform/nds/**.c")
 add_files("vendor/liblcf2/src/**.cpp")
+add_files("vendor/libpng/*.c")
+add_files("vendor/zlib/*.c")
 add_files("vendor/inih/*.c")
 
 add_includedirs(
@@ -71,8 +73,7 @@ add_cxxflags(
   "-std=gnu++17",
   "-march=armv5te",
   "-mtune=arm946e-s",
-  --"-Oz",
-  "-Og",
+  "-Oz",
   "-fno-rtti",
   "-fno-exceptions",
   "-fno-unroll-loops",
@@ -84,8 +85,6 @@ add_cxxflags(
   "-fvisibility=hidden",
   "-fno-threadsafe-statics",
   "-mthumb",
-  "-g3",
-  "-fno-omit-frame-pointer",
   { force = true }
 )
 

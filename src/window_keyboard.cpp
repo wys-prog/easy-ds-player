@@ -239,7 +239,11 @@ void Window_Keyboard::SetMode(Window_Keyboard::Mode nmode, Window_Keyboard::Mode
 }
 
 std::string const Window_Keyboard::GetKey(int row, int col) const {
+#ifdef __NDS__
 	std::string const str = std::string{1, layouts[mode].items[row][col]};
+#else
+	std::string const str = layouts[mode].items[row][col];
+#endif
 	if (str == NEXT_PAGE) {
 		return layouts[next_mode].key_text;
 	}

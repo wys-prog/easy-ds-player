@@ -112,12 +112,11 @@ void Scene_Logo::vUpdate() {
 			if (Player::load_game_id > 0) {
 				auto save = FileFinder::Save();
 
-				std::stringstream ss;
-				ss << "Save" << (Player::load_game_id <= 9 ? "0" : "") << Player::load_game_id << ".lsd";
+				std::string ss = "Save" + ((Player::load_game_id <= 9 ? "0" : "") + std::to_string(Player::load_game_id)) + ".lsd";
 
-				Output::Debug("Loading Save {}", ss.str());
+				Output::Debug("Loading Save {}", ss);
 
-				std::string save_name = save.FindFile(ss.str());
+				std::string save_name = save.FindFile(ss);
 				Player::LoadSavegame(save_name, Player::load_game_id);
 			}
 		}

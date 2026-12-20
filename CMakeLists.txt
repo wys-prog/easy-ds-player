@@ -33,6 +33,8 @@ option(CMAKE_FIND_PACKAGE_PREFER_CONFIG "Prefer config files over bundled FindXX
 
 # Source Files
 add_library(${PROJECT_NAME} OBJECT
+	src/platform/nds/upgrade/bitmap.cpp
+
 	src/lcf_data.cpp
 	src/lcf/data.h
 	src/async_handler.cpp

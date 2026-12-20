@@ -29,6 +29,7 @@ namespace NinDS {
     NinUi(long int& x, long int& y, const Game_Config &cfg): BaseUi(cfg) {
       GraphicSoftware::init();
       main_surface = Bitmap::Create(x, y, false);
+      this->back_color = Color(0x23, 0xE, 0xDE, 0xFF);
     }
 
     void UpdateDisplay (void) override {

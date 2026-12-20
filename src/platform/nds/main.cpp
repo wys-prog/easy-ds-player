@@ -45,7 +45,7 @@ int main (void) {
   
   iprintf("easy-ds-player...\n");
 
-  Player::Init({});
+  Player::Init({"--project-path", "/Users/wys/Games/Yume Nikki/"});
   Player::Run();
 
   return Player::exit_code;
