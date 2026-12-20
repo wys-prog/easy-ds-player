@@ -29,7 +29,7 @@ namespace NinDS::GraphicSoftware {
    * but also for safety. When an incrementation exceeds 8 bits' max size, it flows down to 0.
    * This can be cool to also make a kind of "mirror"!
    */
-  using ndpos = uint8_t;
+  using ndpos = unsigned short;
 
   void init (void);
 
