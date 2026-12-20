@@ -83,4 +83,25 @@ namespace NinDS::GraphicSoftware {
     }
   }
 
+void drawImage(ndpos y, ndpos x, ndpos height, ndpos width, Color* buff, int pitch) {
+  if (!buff) return;
+
+  const int srcStride = pitch / sizeof(Color);
+
+    for (int py = 0; py < height; py++) {
+      const int screenY = y + py;
+
+      if (screenY < 0 || screenY >= HEIGHT) continue;
+
+      const Color* row = buff + py * srcStride;
+
+      for (int px = 0; px < width; px++) {
+        const int screenX = x + px;
+
+        if (screenX < 0 || screenX >= WIDTH) continue;
+
+        framebuffer[screenY * 256 + screenX] = toRGB15(row[px]);
+      }
+    }
+  }
 } // namespace NinDS::GraphicSoftware

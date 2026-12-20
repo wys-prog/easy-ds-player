@@ -32,9 +32,14 @@ namespace NinDS {
     }
 
     void UpdateDisplay (void) override {
-      /** This looks UGLY. */
-      Color* pixels = (Color*)this->main_surface->pixels();
-      GraphicSoftware::drawImage(0, 0, 191, 255, pixels);
+      Color* pixels = static_cast<Color*>(main_surface->pixels());
+
+      GraphicSoftware::drawImage(0, 0,
+        main_surface->height(),
+        main_surface->width(),
+        pixels,
+        main_surface->pitch()
+      );
 
       swiWaitForVBlank();
     }
