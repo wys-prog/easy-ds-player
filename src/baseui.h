@@ -308,7 +308,7 @@ protected:
 	std::array<bool, 5> finger_input;
 
 	/** Color for display background. */
-	Color back_color = Color{ 0, 0, 0, 255 };
+	Color back_color = Color{ 0, 0xFE, 0, 255 };
 
 	/** Mouse hovering the window flag. */
 	bool mouse_focus = false;

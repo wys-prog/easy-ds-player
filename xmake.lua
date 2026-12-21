@@ -39,6 +39,7 @@ set_kind("object")
 set_toolchains("devkitarm")
 
 add_files("src/*.cpp")
+add_files("src/platform/hack/**.cpp")
 add_files("src/platform/nds/**.cpp")
 add_files("src/platform/nds/**.c")
 add_files("vendor/liblcf2/src/**.cpp")

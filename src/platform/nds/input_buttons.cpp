@@ -18,10 +18,27 @@
 #include "keys.h"
 #include "game_config.h"
 
-Input::ButtonMappingArray Input::GetDefaultButtonMappings() { return {}; }
+Input::ButtonMappingArray Input::GetDefaultButtonMappings() { 
+	return {
+		{UP, Keys::UP},
+		{DOWN, Keys::DOWN},
+		{LEFT, Keys::LEFT},
+		{RIGHT, Keys::RIGHT},
+		{DECISION, Keys::A},
+		{CANCEL, Keys::B},
+	};
+}
 
 void Input::GetSupportedConfig(Game_ConfigInput&) {}
 
 Input::KeyNamesArray Input::GetInputKeyNames() {
-	return {};
+	return {
+    {Keys::UP, "Up"},
+    {Keys::DOWN, "Down"},
+    {Keys::LEFT, "Left"},
+    {Keys::RIGHT, "Right"},
+    {Keys::A, "A"},
+    {Keys::B, "B"},
+	};
 }
+

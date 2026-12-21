@@ -89,6 +89,9 @@
 #include "scene_gamebrowser.h"
 
 #include "platform/compat/special.h"
+#include "platform/compat/compat.hpp"
+
+#include "platform/hack/LoadGame.hpp"
 
 #if defined(__ANDROID__) && !defined(USE_LIBRETRO)
 #include "platform/android/android.h"
@@ -103,8 +106,6 @@
 #include "platform/nds/storage.hpp"
 #include <nds.h>
 #endif // __NDS__??
-
-#include "platform/compat/compat.hpp"
 
 using namespace std::chrono_literals;
 
@@ -229,6 +230,7 @@ void Player::Run() {
 	Instrumentation::Init("EasyRPG-Player");
 
 	Scene::Push(std::make_shared<Scene_Logo>());
+	//Scene::Push(std::make_shared<WHacks::Scene_VBootGame>("fat:/data/Yume Nikki/"));
 	Graphics::UpdateSceneCallback();
 
 	reset_flag = false;
@@ -731,7 +733,6 @@ void Player::CreateGameObjects() {
 	FileFinder::SetGameFilesystem(HookFilesystem::Detect(FileFinder::Game()));
 
 	// Check for translation-related directories and load language names.
-#pragma message("wyswys: Shall yo really put dat in a file???")
 	Data::Read(translation)->InitTranslations();
 
 	std::string game_path = FileFinder::GetFullFilesystemPath(FileFinder::Game());

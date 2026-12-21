@@ -57,6 +57,7 @@ Scene_Logo::Scene_Logo(std::vector<std::vector<uint8_t>> logos, unsigned current
 }
 
 void Scene_Logo::Start() {
+	iprintf("Scene_Logo::Start\n");
 	if (!skip_logos) {
 		logo_img = LoadLogo();
 		if (logo_img) {
@@ -67,6 +68,10 @@ void Scene_Logo::Start() {
 }
 
 void Scene_Logo::vUpdate() {
+	if (1) {
+		Scene::Push(std::make_shared<Scene_GameBrowser>(), true);
+	}
+	
 	if (current_logo_index == 0 && frame_counter == 0) {
 		Font::ResetDefault();
 
@@ -115,7 +120,7 @@ void Scene_Logo::vUpdate() {
 				std::string ss = "Save" + ((Player::load_game_id <= 9 ? "0" : "") + std::to_string(Player::load_game_id)) + ".lsd";
 
 				Output::Debug("Loading Save {}", ss);
-
+ 
 				std::string save_name = save.FindFile(ss);
 				Player::LoadSavegame(save_name, Player::load_game_id);
 			}
