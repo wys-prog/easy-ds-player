@@ -35,7 +35,6 @@ namespace NinDS::GraphicSoftware {
     vramSetBankA(VRAM_A_MAIN_BG);
     int bg = bgInit(3, BgType_Bmp16, BgSize_B16_256x256, 0, 0);
     framebuffer = (u16 *)bgGetGfxPtr(bg);
-    clear(Color(0xFF, 0, 0, 0xFF));
   }
 
   void clear(col16 col) {

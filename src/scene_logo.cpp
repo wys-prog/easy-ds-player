@@ -67,11 +67,7 @@ void Scene_Logo::Start() {
 	}
 }
 
-void Scene_Logo::vUpdate() {
-	if (1) {
-		Scene::Push(std::make_shared<Scene_GameBrowser>(), true);
-	}
-	
+void Scene_Logo::vUpdate() {	
 	if (current_logo_index == 0 && frame_counter == 0) {
 		Font::ResetDefault();
 
