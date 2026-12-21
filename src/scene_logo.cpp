@@ -57,7 +57,6 @@ Scene_Logo::Scene_Logo(std::vector<std::vector<uint8_t>> logos, unsigned current
 }
 
 void Scene_Logo::Start() {
-	iprintf("Scene_Logo::Start\n");
 	if (!skip_logos) {
 		logo_img = LoadLogo();
 		if (logo_img) {
@@ -67,7 +66,7 @@ void Scene_Logo::Start() {
 	}
 }
 
-void Scene_Logo::vUpdate() {	
+void Scene_Logo::vUpdate() {
 	if (current_logo_index == 0 && frame_counter == 0) {
 		Font::ResetDefault();
 

@@ -31,8 +31,7 @@ namespace NinDS {
   public:
     NinUi(long int& x, long int& y, const Game_Config &cfg): BaseUi(cfg) {
       GraphicSoftware::init();
-      main_surface = Bitmap::Create(x, y, false);
-      this->back_color = Color(0x23, 0xE, 0xDE, 0xFF);
+      main_surface = Bitmap::Create(x, y);
     }
     
     void UpdateDisplay (void) override {
@@ -44,21 +43,20 @@ namespace NinDS {
         pixels,
         main_surface->pitch()
       );
-
-      swiWaitForVBlank();
     }
 
-
     bool ProcessEvents (void) override {
+      /*
       scanKeys();
       u32 down = keysDown();
-
+      
       this->keys[Input::UP] = down & KEY_UP;
       this->keys[Input::DOWN] = down & KEY_DOWN;
       this->keys[Input::LEFT] = down & KEY_LEFT;
       this->keys[Input::RIGHT] = down & KEY_RIGHT;
       this->keys[Input::DECISION] = down & KEY_A;
       this->keys[Input::CANCEL] = down & KEY_B;
+      */
 
       return true;
     }
