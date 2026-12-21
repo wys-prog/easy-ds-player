@@ -53,7 +53,7 @@ public:
 
 	/** Alpha component. */
 	uint8_t alpha = 0;
-#endif
+
 };
 
 inline bool operator==(const Color &l, const Color& r) {
