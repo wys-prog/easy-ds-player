@@ -16,6 +16,7 @@
 
 #include <nds.h>
 #include <fat.h>
+#include <cstdlib>
 
 #include "sys.h"
 
@@ -23,16 +24,26 @@
 #include "ui.hpp"
 
 #include "ndsui.hpp"
+#include "upgrade/colorcache.hpp"
 
 #pragma message("Building an NDS main!")
 
+Color randomColor() {
+  return Color(
+    rand() % 256,
+    rand() % 256,
+    rand() % 256,
+    255
+  );
+}
+
 int main (void) {
   consoleDemoInit();
+  srand(time(NULL));
 
   if (! fatInitDefault()) crash("cannot init libfat!");
   
   iprintf("easy-ds-player...\n");
-
 
   Player::Init({});
   Player::Run();

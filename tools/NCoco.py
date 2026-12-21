@@ -11,16 +11,8 @@ def encode_png(input_path, output_path):
         # Header: magic, height, width
         f.write(struct.pack("<HHH", 0x4F43, height, width))
 
-        for r, g, b, a in image.getdata():
-            # Convert RGBA8888 to RGB5551
-            pixel = (
-                ((r >> 3) & 0x1F) |
-                (((g >> 3) & 0x1F) << 5) |
-                (((b >> 3) & 0x1F) << 10) |
-                ((1 if a >= 128 else 0) << 15)
-            )
-
-            f.write(struct.pack("<H", pixel))
+        # Raw RGBA8888 pixels
+        f.write(image.tobytes())
 
     print(f"Encoded {input_path} -> {output_path}")
 
