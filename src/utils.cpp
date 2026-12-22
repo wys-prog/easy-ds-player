@@ -599,7 +599,11 @@ std::vector<uint8_t> Utils::ReadStream(std::istream& stream) {
 
 uint32_t Utils::CRC32(std::istream& stream) {
 	uLong crc = crc32(0L, Z_NULL, 0);
+#ifndef __NDS__
 	std::array<uint8_t, 8192> buffer = {};
+#else
+	std::array<uint8_t, 16> buffer = {};
+#endif
 	do {
 		stream.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
 		crc = crc32(crc, buffer.data(), stream.gcount());

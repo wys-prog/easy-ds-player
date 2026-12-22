@@ -1,130 +1,130 @@
 {
-    gcc_arch_arm64_plat_macosx = {
+    nasm_arch_arm64_plat_macosx = {
+        __global = true,
         arch = "arm64",
         plat = "macosx",
-        __global = true
+        __checked = true
     },
     xcode_arch_arm64_plat_macosx = {
-        bindir = "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
         xcode_sysroot = "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
         xcode = "/Applications/Xcode.app",
-        __global = true,
+        bindir = "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+        arch = "arm64",
+        plat = "macosx",
+        target_minver = "27.0",
         __checked = true,
         xcode_sdkver = "27.0",
-        plat = "macosx",
-        arch = "arm64",
-        target_minver = "27.0"
-    },
-    ["tool_target_easy-ds-player_macosx_arm64_ld"] = {
-        toolname = "g++",
-        program = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++",
-        toolchain_info = {
-            arch = "arm64",
-            plat = "macosx",
-            name = "devkitarm",
-            cachekey = "devkitarm_arch_arm64_plat_macosx"
-        }
-    },
-    clang_arch_arm64_plat_macosx = {
-        arch = "arm64",
-        plat = "macosx",
         __global = true
     },
-    zig_arch_arm64_plat_macosx = {
+    clang_arch_arm64_plat_macosx = {
         __global = true,
-        __checked = true,
         arch = "arm64",
-        plat = "macosx",
-        zig = "/opt/homebrew/bin/zig",
-        zig_version = "0.17.1"
+        plat = "macosx"
     },
-    yasm_arch_arm64_plat_macosx = {
+    fpc_arch_arm64_plat_macosx = {
+        __global = true,
         arch = "arm64",
         plat = "macosx",
-        __global = true,
-        __checked = true
-    },
-    dotnet_arch_arm64_plat_macosx = {
-        __global = true,
-        __checked = true,
-        bindir = "/usr/local/share/dotnet",
-        arch = "arm64",
-        plat = "macosx",
-        sdkdir = "/usr/local/share/dotnet/sdk/9.0.307",
-        sdkver = "9.0.307"
-    },
-    cuda_arch_arm64_plat_macosx = {
-        arch = "arm64",
-        plat = "macosx",
-        __global = true,
-        __checked = true
-    },
-    nasm_arch_arm64_plat_macosx = {
-        arch = "arm64",
-        plat = "macosx",
-        __global = true,
         __checked = true
     },
     envs_arch_arm64_plat_macosx = {
+        __global = true,
         arch = "arm64",
         plat = "macosx",
-        __global = true,
         __checked = true
     },
-    nim_arch_arm64_plat_macosx = {
+    cuda_arch_arm64_plat_macosx = {
+        __global = true,
         arch = "arm64",
         plat = "macosx",
-        __global = true,
-        __checked = false
-    },
-    rust_arch_arm64_plat_macosx = {
-        arch = "arm64",
-        plat = "macosx",
-        __global = true,
         __checked = true
+    },
+    gfortran_arch_arm64_plat_macosx = {
+        __global = true,
+        arch = "arm64",
+        plat = "macosx",
+        __checked = true
+    },
+    zig_arch_arm64_plat_macosx = {
+        zig_version = "0.17.1",
+        __checked = true,
+        __global = true,
+        arch = "arm64",
+        plat = "macosx",
+        zig = "/opt/homebrew/bin/zig"
     },
     devkitarm_arch_arm64_plat_macosx = {
+        __global = true,
         arch = "arm64",
         plat = "macosx",
-        __global = true,
-        __checked = true
-    },
-    go_arch_arm64_plat_macosx = {
-        arch = "arm64",
-        plat = "macosx",
-        __global = true,
-        __checked = true
-    },
-    fpc_arch_arm64_plat_macosx = {
-        arch = "arm64",
-        plat = "macosx",
-        __global = true,
         __checked = true
     },
     ["tool_target_easy-ds-player_macosx_arm64_cxx"] = {
-        toolname = "g++",
         program = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++",
         toolchain_info = {
+            cachekey = "devkitarm_arch_arm64_plat_macosx",
             arch = "arm64",
             plat = "macosx",
-            name = "devkitarm",
-            cachekey = "devkitarm_arch_arm64_plat_macosx"
-        }
+            name = "devkitarm"
+        },
+        toolname = "g++"
     },
-    ["tool_target_easy-ds-player_macosx_arm64_cc"] = {
-        toolname = "gcc",
-        program = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc",
-        toolchain_info = {
-            arch = "arm64",
-            plat = "macosx",
-            name = "devkitarm",
-            cachekey = "devkitarm_arch_arm64_plat_macosx"
-        }
-    },
-    gfortran_arch_arm64_plat_macosx = {
+    dotnet_arch_arm64_plat_macosx = {
+        sdkver = "9.0.307",
+        sdkdir = "/usr/local/share/dotnet/sdk/9.0.307",
+        __checked = true,
+        __global = true,
         arch = "arm64",
         plat = "macosx",
+        bindir = "/usr/local/share/dotnet"
+    },
+    gcc_arch_arm64_plat_macosx = {
         __global = true,
+        arch = "arm64",
+        plat = "macosx"
+    },
+    nim_arch_arm64_plat_macosx = {
+        __global = true,
+        arch = "arm64",
+        plat = "macosx",
+        __checked = false
+    },
+    rust_arch_arm64_plat_macosx = {
+        __global = true,
+        arch = "arm64",
+        plat = "macosx",
         __checked = true
+    },
+    go_arch_arm64_plat_macosx = {
+        __global = true,
+        arch = "arm64",
+        plat = "macosx",
+        __checked = true
+    },
+    ["tool_target_easy-ds-player_macosx_arm64_cc"] = {
+        program = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc",
+        toolchain_info = {
+            cachekey = "devkitarm_arch_arm64_plat_macosx",
+            arch = "arm64",
+            plat = "macosx",
+            name = "devkitarm"
+        },
+        toolname = "gcc"
+    },
+    yasm_arch_arm64_plat_macosx = {
+        __global = true,
+        arch = "arm64",
+        plat = "macosx",
+        __checked = true
+    },
+    ["tool_target_easy-ds-player_macosx_arm64_ld"] = {
+        program = "/opt/devkitpro/devkitARM/bin/arm-none-eabi-g++",
+        toolchain_info = {
+            cachekey = "devkitarm_arch_arm64_plat_macosx",
+            arch = "arm64",
+            plat = "macosx",
+            name = "devkitarm"
+        },
+        toolname = "g++"
     }
 }

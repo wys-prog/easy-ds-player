@@ -247,6 +247,8 @@ void Player::Run() {
 #endif
 }
 
+void Player::MainLoop() WELL_PLACED_FUNC;
+
 void Player::MainLoop() {
 	Instrumentation::FrameScope iframe;
 
@@ -468,11 +470,9 @@ Game_Config Player::ParseCommandLine() {
 	is_easyrpg_project = false;
 	Game_Battle::battle_test.enabled = false;
 
-	std::stringstream ss;
 	for (size_t i = 1; i < arguments.size(); ++i) {
-		ss << arguments[i] << " ";
+		command_line += arguments[i] + " ";
 	}
-	command_line = ss.str();
 
 	CmdlineParser cp(arguments);
 	auto cfg = Game_Config::Create(cp);
@@ -1189,27 +1189,27 @@ void Player::LoadSavegame(const std::string& save_name, int save_id) {
 		return;
 	}
 
-	std::stringstream verstr;
+	std::string verstr;
 	int ver = save->easyrpg_data.version;
 	if (ver == 0) {
-		verstr << "RPG_RT or EasyRPG Player Pre-0.6.0";
+		verstr = "RPG_RT or EasyRPG Player Pre-0.6.0";
 	} else if (ver >= 10000) {
-		verstr << "Unknown Engine";
+		verstr = "Unknown Engine";
 	} else {
-		verstr << "EasyRPG Player ";
+		verstr = "EasyRPG Player ";
 		char verbuf[64];
 		snprintf(verbuf, std::size(verbuf), "%d.%d.%d", ver / 1000 % 10, ver / 100 % 10, ver / 10 % 10);
-		verstr << verbuf;
+		verstr = verbuf;
 		if (ver % 10 > 0) {
-			verstr << "." << ver % 10;
+			verstr += "." + ver % 10;
 		}
 	}
 
-	Output::Debug("Savegame version {} ({})", ver, verstr.str());
+	Output::Debug("Savegame version {} ({})", ver, verstr);
 
 	if (ver > PLAYER_SAVEGAME_VERSION) {
 		Output::Warning("This savegame was created with {} which is newer than the current version of EasyRPG Player ({})",
-			verstr.str(), Version::STRING);
+			verstr, Version::STRING);
 	}
 
 	// Compatibility hacks for old EasyRPG Player saves.

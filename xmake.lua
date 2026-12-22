@@ -12,7 +12,7 @@ option("mode")
     set_showmenu(true)
 option_end()
 
-local mode = "release"--get_config("mode")
+local mode = get_config("mode")
 
 local devkitPro = os.getenv("DEVKITPRO")
 
@@ -133,11 +133,19 @@ target("easy-ds-player")
         languages = "gnu++17"
     })
 
-    add_files("src/platform/nds/**.c", {
+    add_files("src/platform/nds/*.c", {
         languages = "gnu17"
     })
 
     add_files("vendor/liblcf2/src/**/*.cpp", {
+        languages = "gnu++17"
+    })
+
+    add_files("vendor/liblcf2/src/*.cpp", {
+        languages = "gnu++17"
+    })
+
+    add_files("vendor/liblcf2/src/**.cpp", {
         languages = "gnu++17"
     })
 

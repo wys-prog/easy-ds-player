@@ -26,6 +26,6 @@ void crash (const char* pms) {
   while (1) {
     swiWaitForVBlank();
     scanKeys();
-    if (keysDown() & KEY_B) exit(1);
+    if (keysDown()) exit(1);
   }
 }

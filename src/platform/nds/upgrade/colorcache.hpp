@@ -93,7 +93,9 @@ namespace NinDS::NCoco {
   inline BitmapRef loadRef (const char* path, uint32_t flags = Bitmap::Flag_ReadOnly) {
     iprintf("loading %s: ", path);
     FILE* file = fopen(path, "rb");
-    if (!file) return nullptr;
+    if (!file) {
+      return nullptr;
+    }
 
     BitmapRef image;
     Header header{};
@@ -111,9 +113,9 @@ namespace NinDS::NCoco {
       }
 
       if (image) image->CheckPixels(flags);
-      iprintf("done!\n");
+      iprintf("ok\n");
     }
-
+    
     fclose(file);
     return image;
   }
