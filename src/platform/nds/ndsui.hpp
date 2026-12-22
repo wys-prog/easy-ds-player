@@ -21,6 +21,8 @@
 #include <nds.h>
 #include <nds/arm9/video.h>
 
+#include "bitmap.h"
+
 namespace NinDS::GraphicSoftware {
   using col16 = uint16_t;
   using ndpos = uint16_t;
@@ -73,6 +75,8 @@ namespace NinDS::GraphicSoftware {
    * @brief Clears the screen with a given managed color.
    */
   void clear (Color) ITCM_CODE;
+
+  void present(const Bitmap& screen, uint16_t* vram) ITCM_CODE;
 
   constexpr inline uint16_t toRGB15(Color color) {
     return RGB15(color.red >> 3, color.green >> 3, color.blue >> 3) | BIT(15);

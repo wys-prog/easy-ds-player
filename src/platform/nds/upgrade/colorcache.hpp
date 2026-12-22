@@ -47,12 +47,10 @@ namespace NinDS::NCoco {
   };
 
   inline Img load (const char* path) {
-    iprintf("loading %s...", path);
     Img image {};
     FILE* file = fopen(path, "rb");
 
     if (file) {
-      iprintf("ok!\n");
       Header header{};
       fread(&header, sizeof(header), 1, file);
       image.pixels.resize(header.height * header.width);

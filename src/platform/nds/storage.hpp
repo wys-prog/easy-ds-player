@@ -55,8 +55,10 @@ namespace Data {
       if (! data) {
         data = new T();
         FILE* f = fopen(code, "wb+");
-        fread(data, sizeof(data), 1, f);
-        fclose(f);
+        if (f) {
+          fread(data, sizeof(data), 1, f);
+          fclose(f);
+        }
       }
       
       return data;
@@ -65,8 +67,10 @@ namespace Data {
     void unload (void) const {
       if (data) {
         FILE* f = fopen(code, "wb");
-        fwrite(data, sizeof(data), 1, f);
-        fclose(f);
+        if (f) {
+          fwrite(data, sizeof(data), 1, f);
+          fclose(f);
+        }
       }
 
       delete data;
@@ -75,8 +79,10 @@ namespace Data {
     
     void write (const T* data) {
       FILE* f = fopen(code, "wb");
-      fwrite(data, sizeof(data), 1, f);
-      fclose(f);
+      if (f) {
+        fwrite(data, sizeof(data), 1, f);
+        fclose(f);
+      }
     }
   };
 

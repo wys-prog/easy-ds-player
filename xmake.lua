@@ -38,11 +38,12 @@ target("easy-ds-player")
 set_kind("object")
 set_toolchains("devkitarm")
 
-add_files("src/*.cpp")
-add_files("src/platform/nds/**.cpp")
-add_files("src/platform/nds/**.c")
-add_files("vendor/liblcf2/src/**.cpp")
-add_files("vendor/inih/*.c")
+add_files("src/*.cpp", { languages = "gnu++17"})
+add_files("src/platform/nds/**.cpp", { languages = "gnu++23 "})
+add_files("src/platform/nds/**.c", { languages = "gnu++17"})
+add_files("vendor/liblcf2/src/**.cpp", { languages = "gnu++17"})
+add_files("vendor/inih/*.c", { languages = "gnu17"})
+add_files("vendor/fmt/src/*.cc", { languages = "gnu++23", defines = { } })
 
 add_includedirs(
   path.join(libnds, "include"),
@@ -66,13 +67,14 @@ if os.isdir(path.join(portlibs, "include")) then
 end
 
 set_languages("cxx17")
-
+add_defines("_DEFAULT_SOURCE")
+add_cxxflags("-U__STRICT_ANSI__")
 add_cxxflags(
-  "-std=gnu++17",
+  "-fmodules",
   "-march=armv5te",
   "-mtune=arm946e-s",
-  --"-Oz",
-  "-Og",
+  "-Oz",
+  --"-Og",
   "-fno-rtti",
   "-fno-exceptions",
   "-fno-unroll-loops",
@@ -84,8 +86,8 @@ add_cxxflags(
   "-fvisibility=hidden",
   "-fno-threadsafe-statics",
   "-mthumb",
-  "-g3",
-  "-fno-omit-frame-pointer",
+  --"-g3",
+  --"-fno-omit-frame-pointer",
   { force = true }
 )
 
@@ -99,10 +101,10 @@ add_defines(
   "__POSIX_VISIBLE=1",
   "__GNU_VISIBLE=1",
   "__BSD_VISIBLE=1",
+  "__MISC_VISIBLE=1",
   "NDEBUG"
 )
 
 set_objectdir("build/objects")
-print('TODO: ForEachString is only used by the translation feature if you want something else removed')
 -- THAT is my way to link:
 -- arm-none-eabi-g++ $(find . -name '*.o') -flto -Oz -mthumb -specs=/opt/devkitpro/calico/share/ds9.specs -L/opt/devkitpro/libnds/lib -L/opt/devkitpro/calico/lib -L/System/Volumes/Data/opt/devkitpro/portlibs/nds/lib/ -lnds9 -lfat -lcalico_ds9 -lexpat -o easy-ds-player.elf -Wl,--gc-sections -fno-rtti -fno-exceptions -Wl,-Map,easy-ds-player.map,--print-memory-usage,--cref "-march=armv5te" "-mtune=arm946e-s" "-Oz" "-fno-rtti" "-fno-exceptions" "-fno-unroll-loops" "-fno-use-cxa-atexit" "-fno-ident" "-fmerge-all-constants" "-ffunction-sections" "-fdata-sections" "-fvisibility=hidden" "-fno-threadsafe-statics"

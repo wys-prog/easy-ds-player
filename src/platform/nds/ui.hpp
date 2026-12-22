@@ -26,23 +26,18 @@
 
 namespace NinDS {
   class NinUi: public BaseUi {
-  private:
-  
   public:
     NinUi(long int& x, long int& y, const Game_Config &cfg): BaseUi(cfg) {
       GraphicSoftware::init();
-      main_surface = Bitmap::Create(x, y);
+      Bitmap::SetFormat(format_R8G8B8A8_a().format());
+      main_surface = Bitmap::Create(SCREEN_TARGET_WIDTH, SCREEN_TARGET_HEIGHT, false);
+
+      main_surface = Bitmap::Create(x, y, true);
     }
     
     void UpdateDisplay (void) override {
-      Color* pixels = static_cast<Color*>(main_surface->pixels());
-      
-      GraphicSoftware::drawImage(0, 0,
-        main_surface->height(),
-        main_surface->width(),
-        pixels,
-        main_surface->pitch()
-      );
+      auto pixels = this->main_surface->pixels();
+      GraphicSoftware::drawImage(0, 0, 192, 256, (Color*)pixels, this->main_surface->pitch());
     }
 
     bool ProcessEvents (void) override {
@@ -60,7 +55,7 @@ namespace NinDS {
     }
 
     bool HandleErrorOutput(const std::string& msg) override {
-      printf("err: %s", msg.c_str());
+      iprintf("err: %s", msg.c_str());
       return true;
     }
 

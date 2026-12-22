@@ -183,7 +183,7 @@ BitmapRef Scene_Logo::LoadLogo() {
 
 	return current_logo;
 #else
-	return NinDS::NCoco::loadRef("fat:/data/easyrpg-player/logo.ncco");
+	return NinDS::NCoco::loadRef("fat:/data/easyrpg-player/logo2.ncco");
 #endif
 }
 

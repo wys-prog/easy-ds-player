@@ -101,6 +101,7 @@
 
 #ifdef __NDS__
 #include "platform/nds/storage.hpp"
+#include "platform/nds/ndsdebug.hpp"
 #include <nds.h>
 #endif // __NDS__??
 
@@ -173,7 +174,7 @@ void Player::Init(std::vector<std::string> args) {
 	frames = 0;
 
 	// Must be called before the first call to Output
-	Graphics::Init();
+	TRACK(Graphics::Init());
 
 #ifdef _WIN32
 	SetConsoleOutputCP(65001);
@@ -196,29 +197,29 @@ void Player::Init(std::vector<std::string> args) {
 
 	Output::Debug("CLI: {}", command_line);
 
-	Game_Clock::logClockInfo();
+	TRACK(Game_Clock::logClockInfo());
 	if (rng_seed < 0) {
 		Rand::SeedRandomNumberGenerator(time(NULL));
 	} else {
 		Rand::SeedRandomNumberGenerator(rng_seed);
 	}
 
-	Main_Data::Init();
+	TRACK(Main_Data::Init());
 
-	DisplayUi.reset();
+	TRACK(DisplayUi.reset());
 
 	if(! DisplayUi) {
 #ifdef __NDS__
-	DisplayUi = BaseUi::CreateUi(256, 192, cfg);
+	TRACK(DisplayUi = BaseUi::CreateUi(256, 192, cfg));
 #else
 	DisplayUi = BaseUi::CreateUi(Player::screen_width, Player::screen_height, cfg);
 #endif // __NDS__?
 	}
 
-	Input::Init(cfg.input, replay_input_path, record_input_path);
-	Input::AddRecordingData(Input::RecordingData::CommandLine, command_line);
+	TRACK(Input::Init(cfg.input, replay_input_path, record_input_path));
+	TRACK(Input::AddRecordingData(Input::RecordingData::CommandLine, command_line));
 
-	player_config = std::move(cfg.player);
+	TRACK(player_config = std::move(cfg.player));
 
 	last_auto_screenshot = Game_Clock::now();
 }
@@ -228,8 +229,8 @@ void Player::Run() WELL_PLACED_FUNC;
 void Player::Run() {
 	Instrumentation::Init("EasyRPG-Player");
 
-	Scene::Push(std::make_shared<Scene_Logo>());
-	Graphics::UpdateSceneCallback();
+	TRACK(Scene::Push(std::make_shared<Scene_Logo>()));
+	TRACK(Graphics::UpdateSceneCallback());
 
 	reset_flag = false;
 
@@ -304,6 +305,7 @@ void Player::MainLoop() {
 		}
 	}
 
+#ifndef __NDS__
 	auto frame_limit = DisplayUi->GetFrameLimit();
 	if (frame_limit == Game_Clock::duration()) {
 		return;
@@ -316,6 +318,9 @@ void Player::MainLoop() {
 		iframe.End();
 		Game_Clock::SleepFor(next - now);
 	}
+#else
+	swiWaitForVBlank();
+#endif
 }
 
 void Player::Pause() {

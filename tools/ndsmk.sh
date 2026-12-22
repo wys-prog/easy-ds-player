@@ -1,5 +1,5 @@
-FLAGS_PLUS="-Og -g3 -fno-omit-frame-pointer"
-#FLAGS_PLUS="-Oz"
+#FLAGS_PLUS="-Og -g3 -fno-omit-frame-pointer"
+FLAGS_PLUS="-Oz"
 
 cd /Users/wys/Documents/ends/
 xmake
@@ -12,10 +12,6 @@ arm-none-eabi-g++ $(find . -name '*.o') -flto -mthumb -specs=/opt/devkitpro/cali
 -Wl,--relax "-fno-rtti" "-fno-unroll-loops" "-fno-use-cxa-atexit" \
  "-fno-ident" "-fmerge-all-constants" "-ffunction-sections" \
 "-fdata-sections" "-fvisibility=hidden" "-fno-unwind-tables" "-fno-asynchronous-unwind-tables"  \
-"-fno-threadsafe-statics" "-fno-omit-frame-pointer" "-fno-jump-tables"  \
+"-fno-threadsafe-statics" "-fno-jump-tables"  \
 "-fno-peel-loops" "-fno-exceptions"  $FLAGS_PLUS
 ndstool -c easy-ds-player.nds  -9 easy-ds-player.elf  -7 /opt/devkitpro/calico/bin/ds7_maine.elf
-
-# 
-# 
-# 
