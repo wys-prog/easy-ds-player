@@ -29,8 +29,8 @@ namespace NinDS {
   public:
     NinUi(long int& x, long int& y, const Game_Config &cfg): BaseUi(cfg) {
       GraphicSoftware::init();
-      Bitmap::SetFormat(format_R8G8B8A8_a().format());
-      main_surface = Bitmap::Create(SCREEN_TARGET_WIDTH, SCREEN_TARGET_HEIGHT, false);
+      //Bitmap::SetFormat(format_R8G8B8A8_a().format());
+      main_surface = Bitmap::Create(SCREEN_TARGET_WIDTH, SCREEN_TARGET_HEIGHT, true);
     }
     
     void UpdateDisplay (void) override {
