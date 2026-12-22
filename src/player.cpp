@@ -145,8 +145,8 @@ namespace Player {
 	std::string record_input_path;
 	std::string command_line;
 	int rng_seed  = -1;
-	Data::Storage<Game_ConfigPlayer> player_config;
-	Data::Storage<Game_ConfigGame> game_config;
+	Game_ConfigPlayer player_config WELL_PLACED_BSS;
+	Game_ConfigGame game_config WELL_PLACED_BSS;
 #ifdef EMSCRIPTEN
 	std::string emscripten_game_name;
 #endif
@@ -294,12 +294,9 @@ void Player::MainLoop() {
 		return;
 	}
 
-	/** Using this would reduce the amount of calls! Even two is too much, when you can have just one! */
-	auto& confignow = *Data::Read(Player::player_config);
-
-	if (confignow.automatic_screenshots.Get() && FileFinder::Game()) {
+	if (Player::player_config.automatic_screenshots.Get() && FileFinder::Game()) {
 		auto diff = std::chrono::duration_cast<std::chrono::seconds>(Game_Clock::now() - last_auto_screenshot);
-		if (diff.count() >= confignow.automatic_screenshots_interval.Get()) {
+		if (diff.count() >= Player::player_config.automatic_screenshots_interval.Get()) {
 			last_auto_screenshot = Game_Clock::now();
 			Output::TakeScreenshot(true);
 		}
@@ -434,7 +431,7 @@ int Player::GetFrames() {
 }
 
 void Player::Exit() {
-	if (Data::Read(player_config)->settings_autosave.Get()) {
+	if (player_config.settings_autosave.Get()) {
 		Scene_Settings::SaveConfig(true);
 	}
 
@@ -791,8 +788,7 @@ void Player::CreateGameObjects() {
 		exfont_stream = FileFinder::OpenImage(".", "ExFont");
 	}
 
-	auto config = *Data::Read(game_config);
-	int& engine = config.engine;
+	int& engine = game_config.engine;
 
 #ifndef EMSCRIPTEN
 	// Attempt reading ExFont and version information from RPG_RT.exe (not supported on Emscripten)
@@ -808,8 +804,8 @@ void Player::CreateGameObjects() {
 			version_info.Print();
 			bool is_patch_maniac;
 			engine = version_info.GetEngineType(is_patch_maniac);
-			if (!config.patch_override) {
-				config.patch_maniac.Set(is_patch_maniac);
+			if (!game_config.patch_override) {
+				game_config.patch_maniac.Set(is_patch_maniac);
 			}
 		}
 
@@ -849,26 +845,26 @@ void Player::CreateGameObjects() {
 
 	Main_Data::filefinder_rtp = std::make_unique<FileFinder_RTP>(no_rtp_flag, no_rtp_warning_flag, rtp_path);
 
-	if (!config.patch_override) {
+	if (!game_config.patch_override) {
 		if (!FileFinder::Game().FindFile("harmony.dll").empty()) {
-			config.patch_key_patch.Set(true);
+			game_config.patch_key_patch.Set(true);
 		}
 
 		if (!FileFinder::Game().FindFile("dynloader.dll").empty()) {
-			config.patch_dynrpg.Set(true);
+			game_config.patch_dynrpg.Set(true);
 			Output::Debug("This game uses DynRPG. Depending on the plugins used it will not run properly.");
 		}
 
 		if (!FileFinder::Game().FindFile("accord.dll").empty()) {
-			config.patch_maniac.Set(true);
+			game_config.patch_maniac.Set(true);
 		}
 
 		if (!FileFinder::Game().FindFile(DESTINY_DLL).empty()) {
-			config.patch_destiny.Set(true);
+			game_config.patch_destiny.Set(true);
 		}
 	}
 
-	config.PrintActivePatches();
+	game_config.PrintActivePatches();
 
 	ResetGameObjects();
 
@@ -946,9 +942,8 @@ void Player::ResetGameObjects() {
 	Main_Data::game_switches->SetLowerLimit(lcf::Data::switches.size());
 
 	auto min_var = lcf::Data::system.easyrpg_variable_min_value;
-	auto& game_config = *Data::Read(Player::game_config);
 	if (min_var == 0) {
-		if ((game_config.patch_maniac.Get() & 1) == 1) {
+		if ((Player::game_config.patch_maniac.Get() & 1) == 1) {
 			min_var = std::numeric_limits<Game_Variables::Var_t>::min();
 		} else {
 			min_var = Player::IsRPG2k3() ? Game_Variables::min_2k3 : Game_Variables::min_2k;
@@ -956,7 +951,7 @@ void Player::ResetGameObjects() {
 	}
 	auto max_var = lcf::Data::system.easyrpg_variable_max_value;
 	if (max_var == 0) {
-		if ((game_config.patch_maniac.Get() & 1) == 1) {
+		if ((Player::game_config.patch_maniac.Get() & 1) == 1) {
 			max_var = std::numeric_limits<Game_Variables::Var_t>::max();
 		} else {
 			max_var = Player::IsRPG2k3() ? Game_Variables::max_2k3 : Game_Variables::max_2k;
@@ -1442,6 +1437,7 @@ std::string Player::GetFullVersionString() {
 }
 
 void Player::PrintUsage() {
+#ifndef __NDS__
 	std::cout <<
 R"(EasyRPG Player - An open source interpreter for RPG Maker 2000/2003 games.
 
@@ -1599,6 +1595,7 @@ when the startup directory does not contain a valid game (and the game browser
 loads)
 
 Alex, EV0001 and the EasyRPG authors wish you a lot of fun!)" << std::endl;
+#endif
 }
 
 bool Player::IsCP932() {

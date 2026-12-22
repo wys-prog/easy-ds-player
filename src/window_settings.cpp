@@ -392,7 +392,7 @@ void Window_Settings::RefreshAudioSoundfont() {
 #endif
 
 void Window_Settings::RefreshEngine() {
-	auto& cfg = *Player::player_config.load();
+	auto& cfg = Player::player_config;
 	cfg.Hide();
 
 	AddOption(cfg.font1, [this, &cfg]() {
@@ -437,7 +437,7 @@ void Window_Settings::RefreshEngine() {
 
 	auto fmt_sample_name = [](bool is_auto_screenshot) {
 		auto name = Output::GetScreenshotName(is_auto_screenshot);
-		if (Data::Read(Player::player_config)->screenshot_timestamp.Get()) {
+		if (Player::player_config.screenshot_timestamp.Get()) {
 			return name + ".png";
 		}
 		return name + "_0.png";
@@ -447,7 +447,7 @@ void Window_Settings::RefreshEngine() {
 	GetFrame().options.back().help2 = fmt::format("Sample name: {}", fmt_sample_name(false));
 
 	AddOption(cfg.automatic_screenshots, [&cfg]() { cfg.automatic_screenshots.Toggle(); });
-	if (Data::Read(Player::player_config)->automatic_screenshots.Get()) {
+	if (Player::player_config.automatic_screenshots.Get()) {
 		GetFrame().options.back().help2 = fmt::format("Sample name: {}", fmt_sample_name(true));
 	}
 	AddOption(cfg.automatic_screenshots_interval, [this, &cfg]() { cfg.automatic_screenshots_interval.Set(GetCurrentOption().current_value); });
@@ -462,7 +462,7 @@ void Window_Settings::RefreshEngineFont(bool mincho) {
 
 	fs.ClearCache();
 
-	auto& cfg = *Player::player_config.load();
+	auto& cfg = Player::player_config;
 
 	auto& setting = mincho ? cfg.font2 : cfg.font1;
 

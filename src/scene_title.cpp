@@ -51,7 +51,7 @@ Scene_Title::Scene_Title() {
 
 void Scene_Title::Start() {
 	Main_Data::game_system->ResetSystemGraphic();
-	auto& game_config = *Data::Read(Player::game_config);
+	auto& game_config = Player::game_config;
 
 	// Change the resolution of the window
 	if (Player::has_custom_resolution) {
@@ -109,7 +109,7 @@ void Scene_Title::Continue(SceneType prev_scene) {
 }
 
 void Scene_Title::TransitionIn(SceneType prev_scene) {
-	if (Game_Battle::battle_test.enabled || !Check2k3ShowTitle() || Data::Read(Player::game_config)->new_game.Get())
+	if (Game_Battle::battle_test.enabled || !Check2k3ShowTitle() || Player::game_config.new_game.Get())
 		return;
 
 	if (prev_scene == Scene::Load || Player::hide_title_flag) {
@@ -134,7 +134,7 @@ void Scene_Title::vUpdate() {
 		return;
 	}
 
-	if (!Check2k3ShowTitle() || Data::Read(Player::game_config)->new_game.Get()) {
+	if (!Check2k3ShowTitle() || Player::game_config.new_game.Get()) {
 		Player::SetupNewGame();
 		if (Player::debug_flag && Player::hide_title_flag) {
 			Scene::Push(std::make_shared<Scene_Load>());
@@ -225,7 +225,7 @@ void Scene_Title::CreateCommandWindow() {
 		indices.exit++;
 	}
 
-	auto& player_config = *Player::player_config.load();
+	auto& player_config = Player::player_config;
 
 	// Set "Settings" based on the configuration
 	if (player_config.settings_in_title.Get()) {
@@ -271,7 +271,7 @@ void Scene_Title::PlayTitleMusic() {
 
 bool Scene_Title::CheckEnableTitleGraphicAndMusic() {
 	return Check2k3ShowTitle() &&
-		!Data::Read(Player::game_config)->new_game.Get() &&
+		!Player::game_config.new_game.Get() &&
 		!Game_Battle::battle_test.enabled &&
 		!Player::hide_title_flag;
 }

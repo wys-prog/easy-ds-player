@@ -31,13 +31,13 @@
 
 #ifdef ENABLE_DYNAMIC_INTERPRETER_CONFIG
 namespace {
-	bool GlobalIsRPG2k3Commands() { return Data::Read(Player::game_config)->patch_rpg2k3_commands.Get(); }
-	bool GlobalIsPatchDynRpg() { return Data::Read(Player::game_config)->patch_dynrpg.Get(); }
-	bool GlobalIsPatchManiac() { return Data::Read(Player::game_config)->patch_maniac.Get(); }
-	bool GlobalIsPatchKeyPatch() { return Data::Read(Player::game_config)->patch_key_patch.Get(); }
-	bool GlobalIsPatchDestiny() { return Data::Read(Player::game_config)->patch_destiny.Get(); }
-	bool GlobalIsPatchCommonThisEvent() { return Data::Read(Player::game_config)->patch_common_this_event.Get(); }
-	bool GlobalIsPatchUnlockPics() { return Data::Read(Player::game_config)->patch_unlock_pics.Get(); }
+	bool GlobalIsRPG2k3Commands() { return Player::game_config.patch_rpg2k3_commands.Get(); }
+	bool GlobalIsPatchDynRpg() { return Player::game_config.patch_dynrpg.Get(); }
+	bool GlobalIsPatchManiac() { return Player::game_config.patch_maniac.Get(); }
+	bool GlobalIsPatchKeyPatch() { return Player::game_config.patch_key_patch.Get(); }
+	bool GlobalIsPatchDestiny() { return Player::game_config.patch_destiny.Get(); }
+	bool GlobalIsPatchCommonThisEvent() { return Player::game_config.patch_common_this_event.Get(); }
+	bool GlobalIsPatchUnlockPics() { return Player::game_config.patch_unlock_pics.Get(); }
 	bool GlobalHasRpg2kBattleSystem() { return lcf::Data::system.easyrpg_use_rpg2k_battle_system; }
 }
 

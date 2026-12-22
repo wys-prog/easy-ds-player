@@ -665,7 +665,7 @@ bool Scene_Settings::SaveConfig(bool silent) {
 	cfg->video = *DisplayUi->GetConfig().load();
 	cfg->audio = Audio().GetConfig();
 	cfg->input = Input::GetInputSource()->GetConfig();
-	cfg->player = *Player::player_config.load();
+	cfg->player = Player::player_config;
 
 	cfg->WriteToStream(cfg_out);
 
@@ -678,7 +678,6 @@ bool Scene_Settings::SaveConfig(bool silent) {
 	}
 
 	DisplayUi->GetConfig().unload();
-	Player::player_config.unload();
 
 	return true;
 }

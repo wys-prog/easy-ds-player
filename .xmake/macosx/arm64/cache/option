@@ -1,1 +1,33 @@
-{ }
+{
+    mode = {
+        __sourceinfo_showmenu = { },
+        default = "release",
+        __sourceinfo_default = {
+            release = {
+                line = 10,
+                file = "./xmake.lua"
+            }
+        },
+        __sourceinfo_values = {
+            release = {
+                line = 11,
+                file = "./xmake.lua"
+            },
+            fast = {
+                line = 11,
+                file = "./xmake.lua"
+            },
+            debug = {
+                line = 11,
+                file = "./xmake.lua"
+            }
+        },
+        showmenu = true,
+        values = {
+            "release",
+            "debug",
+            "fast"
+        },
+        __scriptdir = "/Users/wys/Documents/ends"
+    }
+}

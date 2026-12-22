@@ -286,7 +286,7 @@ Filesystem_Stream::OutputStream& Game_Config::GetLogFileOutput() {
 	// Invalid stream that consumes the output when logging is disabled or an error occurs
 	static Filesystem_Stream::OutputStream noop_stream;
 
-	if (!Data::Read(Player::player_config)->log_enabled.Get()) {
+	if (!Player::player_config.log_enabled.Get()) {
 		return noop_stream;
 	}
 

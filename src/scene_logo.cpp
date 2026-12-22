@@ -183,7 +183,7 @@ BitmapRef Scene_Logo::LoadLogo() {
 
 	return current_logo;
 #else
-	return NinDS::NCoco::loadRef("fat:/data/easyrpg-player/logo2.ncco");
+	return NinDS::NCoco::loadRef("fat:/data/easyrpg-player/logo.ncco");
 #endif
 }
 
@@ -220,7 +220,7 @@ void Scene_Logo::DrawTextOnLogo(bool verbose) {
 }
 
 std::vector<std::vector<uint8_t>> Scene_Logo::LoadLogos() {
-	if (Data::Read(Player::player_config)->show_startup_logos.Get() == ConfigEnum::StartupLogos::None) {
+	if (Player::player_config.show_startup_logos.Get() == ConfigEnum::StartupLogos::None) {
 		return {};
 	}
 
