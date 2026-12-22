@@ -31,8 +31,6 @@ namespace NinDS {
       GraphicSoftware::init();
       Bitmap::SetFormat(format_R8G8B8A8_a().format());
       main_surface = Bitmap::Create(SCREEN_TARGET_WIDTH, SCREEN_TARGET_HEIGHT, false);
-
-      main_surface = Bitmap::Create(x, y, true);
     }
     
     void UpdateDisplay (void) override {
