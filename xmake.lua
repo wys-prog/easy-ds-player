@@ -88,6 +88,7 @@ local optimization_flags = {
     release = {
         "-Oz",
         "-DNDEBUG",
+        "-flto",
     },
 
     debug = {
@@ -99,6 +100,7 @@ local optimization_flags = {
     fast = {
         "-O2",
         "-DNDEBUG",
+        "-flto",
     }
 }
 
@@ -233,7 +235,6 @@ target("easy-ds-player")
         "-march=armv5te",
         "-mtune=arm946e-s",
         "-mthumb",
-        --"-flto",
         "-specs=" .. specs,
         "-Wl,--gc-sections",
         "-Wl,--relax",

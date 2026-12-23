@@ -9,6 +9,7 @@
 #include <string.h>
 #ifdef __NDS__
 #include <nds.h>
+#include <sys/reent.h>
 extern "C" char __itcm_end[];
 #endif
 
@@ -37,6 +38,22 @@ namespace {
   void* lastCaller = nullptr;
   bool reporting = false;
 
+  // printf() overwrites reent->deviceData. newlib functions such as opendir()
+  // set that field, call malloc() and read it back, so it must be preserved.
+  struct KeepReent {
+#ifdef __NDS__
+    void* saved = _REENT->deviceData;
+    ~KeepReent() { _REENT->deviceData = saved; }
+#else
+    ~KeepReent() {}
+#endif
+  };
+
+  // Define HEAPCHECK_LOG to print every allocation (very slow)
+  void trace(const char* what, size_t size, const void* ptr) {
+    printf("%s %u %p\n", what, static_cast<unsigned>(size), ptr);
+  }
+
   uint8_t* userData(Block* b) { return reinterpret_cast<uint8_t*>(b + 1); }
 
   [[noreturn]] void stop() {
@@ -49,7 +66,7 @@ namespace {
 
   [[noreturn]] void fail(const char* what, const void* ptr, unsigned size, void* owner, void* now) {
     reporting = true;
-    iprintf("\n%s\n ptr   %p\n size  %u\n alloc %p\n now   %p\n prev  %p\n",
+    printf("\n%s\n ptr   %p\n size  %u\n alloc %p\n now   %p\n prev  %p\n",
            what, ptr, size, owner, now, lastCaller);
     fflush(stdout);
     stop();
@@ -91,7 +108,7 @@ namespace {
     auto* b = static_cast<Block*>(__real_malloc(sizeof(Block) + size + TAIL));
     if (!b) {
       // Not corruption, but unchecked NULL results cause it
-      iprintf("OUT OF MEMORY %u at %p\n", static_cast<unsigned>(size), caller);
+      printf("OUT OF MEMORY %u at %p\n", static_cast<unsigned>(size), caller);
       return nullptr;
     }
     *b = { MAGIC, static_cast<uint32_t>(size), caller, nullptr, head, GUARD };
@@ -124,24 +141,29 @@ namespace {
 
 extern "C" {
   void* __wrap_malloc(size_t size) {
-    iprintf("malloc %u\n", size);
+    KeepReent keep;
+    trace("malloc", size, nullptr);
     return allocate(size, __builtin_return_address(0));
   }
-  
+
   void __wrap_free(void* p) {
-    iprintf("freeing %p\n", p);
+    KeepReent keep;
+    trace("free", 0, p);
     release(p, __builtin_return_address(0));
   }
-  
+
   void* __wrap_calloc(size_t n, size_t size) {
+    KeepReent keep;
+    trace("calloc", n * size, nullptr);
     if (size && n > SIZE_MAX / size) return nullptr;
     void* p = allocate(n * size, __builtin_return_address(0));
     if (p) memset(p, 0, n * size);
     return p;
   }
-  
+
   void* __wrap_realloc(void* p, size_t size) {
-    iprintf("realloc %p:%u\n", p, size);
+    KeepReent keep;
+    trace("realloc", size, p);
     void* caller = __builtin_return_address(0);
     if (!p) return allocate(size, caller);
     check(caller);
@@ -158,8 +180,9 @@ extern "C" {
     }
     return q;
   }
-}
-
-extern "C" {  
-  void heapCheck() { check(__builtin_return_address(0)); }
+  
+  void heapCheck() {
+    KeepReent keep;
+    check(__builtin_return_address(0));
+  }
 }

@@ -1,10 +1,9 @@
 {
-    options = {
-        clean = true,
-        mode = "release"
-    },
+    recheck = false,
     mtimes = {
-        ["xmake.lua"] = 1797981706.2607138
+        ["xmake.lua"] = 1798061867.9188123
     },
-    recheck = false
+    options = {
+        mode = "debug"
+    }
 }

@@ -1,17 +1,5 @@
 {
     cmdlines = {
-        "xmake -rv",
-        "xmake ",
-        "xmake ",
-        "xmake clean",
-        "xmake ",
-        "xmake ",
-        "xmake lua /opt/homebrew/Cellar/xmake/3.1.3/share/xmake/modules/private/utils/statistics.lua",
-        "xmake lua /opt/homebrew/Cellar/xmake/3.1.3/share/xmake/actions/build/cleaner.lua",
-        "xmake ",
-        "xmake ",
-        "xmake ",
-        "xmake ",
         "xmake ",
         "xmake ",
         "xmake -j 10",
@@ -64,6 +52,18 @@
         "xmake ",
         "xmake ",
         "xmake ",
-        "xmake "
+        "xmake ",
+        "xmake ",
+        "xmake -g mode debug",
+        "xmake -g modedebug",
+        "xmake -g mode=debug",
+        "xmake f -m debug",
+        "xmake ",
+        "xmake ",
+        "xmake ",
+        "xmake ",
+        "xmake ",
+        "xmake lua /opt/homebrew/Cellar/xmake/3.1.3/share/xmake/modules/private/utils/statistics.lua",
+        "xmake lua /opt/homebrew/Cellar/xmake/3.1.3/share/xmake/actions/build/cleaner.lua"
     }
 }
