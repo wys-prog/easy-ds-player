@@ -230,13 +230,17 @@ target("easy-ds-player")
     -- --------------------------------------------------------
 
     add_ldflags(
-        "-flto",
+        "-march=armv5te",
+        "-mtune=arm946e-s",
+        "-mthumb",
+        --"-flto",
         "-specs=" .. specs,
         "-Wl,--gc-sections",
         "-Wl,--relax",
         "-Wl,--print-memory-usage",
         "-Wl,-Map,build/easy-ds-player.map",
         "-Wl,--cref",
+        "-Wl,--wrap=malloc,--wrap=free,--wrap=calloc,--wrap=realloc",
         {force = true}
     )
 

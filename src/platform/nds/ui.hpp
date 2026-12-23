@@ -42,12 +42,12 @@ namespace NinDS {
       scanKeys();
       u32 down = keysDown();
       
-      this->keys[Input::UP] = down & KEY_UP;
-      this->keys[Input::DOWN] = down & KEY_DOWN;
-      this->keys[Input::LEFT] = down & KEY_LEFT;
-      this->keys[Input::RIGHT] = down & KEY_RIGHT;
-      this->keys[Input::DECISION] = down & KEY_A;
-      this->keys[Input::CANCEL] = down & KEY_B;
+      this->keys[Input::Keys::UP] = down & KEY_UP;
+      this->keys[Input::Keys::DOWN] = down & KEY_DOWN;
+      this->keys[Input::Keys::LEFT] = down & KEY_LEFT;
+      this->keys[Input::Keys::RIGHT] = down & KEY_RIGHT;
+      this->keys[Input::Keys::A] = down & KEY_A;
+      this->keys[Input::Keys::B] = down & KEY_B;
 
       return true;
     }

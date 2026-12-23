@@ -17,6 +17,7 @@
 #pragma once
 
 #include <cstdio>
+#include "ndsdebug.hpp"
 
 #ifdef __NDS__
 
@@ -52,13 +53,11 @@ namespace Data {
     }
 
     T* load (void) const {
-      iprintf("l");
       if (! data) {
-        iprintf(":");
         data = new T();
+        heapCheck();
         FILE* f = fopen(code, "wb+");
         if (f) {
-          iprintf("G");
           fread(data, sizeof(data), 1, f);
           fclose(f);
         }
@@ -68,7 +67,6 @@ namespace Data {
     }
     
     void unload (void) const {
-      iprintf("u");
       if (data) {
         FILE* f = fopen(code, "wb");
         if (f) {
@@ -78,6 +76,7 @@ namespace Data {
       }
 
       delete data;
+      heapCheck();
       data = nullptr;
     }
     
