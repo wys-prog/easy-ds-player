@@ -16,11 +16,12 @@
 
 #pragma once
 
-#include <vector>
 #include <cstdint>
+#include <cstdio>
+#include <vector>
 
 #include "color.h"
-#include "bitmap.hpp"
+#include "bitmap.h"
 
 namespace NinDS::NCoco {
   /**
@@ -46,51 +47,76 @@ namespace NinDS::NCoco {
     uint16_t height, width;
   };
 
-  inline Img load (const char* path) {
-    iprintf("loading %s...", path);
-    Img image {};
-    FILE* file = fopen(path, "rb");
+  constexpr uint16_t MAGIC = 0x4F43;
 
-    if (file) {
-      iprintf("ok!\n");
-      Header header{};
-      fread(&header, sizeof(header), 1, file);
-      image.pixels.resize(header.height * header.width);
-
-      for (uint32_t i = 0; i < header.height * header.width; i++) {
-        uint32_t pixel;
-        fread(&pixel, sizeof(pixel), 1, file);
-        Color color;
-        color.red   = (pixel      ) & 0x1F;
-        color.green = (pixel >>  5) & 0x1F;
-        color.blue  = (pixel >> 10) & 0x1F;
-        color.alpha = (pixel >> 15) & 0x1F;
-        image.pixels[i] = color;
-      }
-
-      fclose(file);
+  /** The engine expects colors already multiplied by their alpha. */
+  inline void premultiply (Color* row, int count) {
+    for (int i = 0; i < count; i++) {
+      Color& c = row[i];
+      c.red   = c.red   * c.alpha / 255;
+      c.green = c.green * c.alpha / 255;
+      c.blue  = c.blue  * c.alpha / 255;
     }
-
-    return image;
   }
 
-  inline BitmapRef loadRef (const char* path) {
+  inline bool readHeader (FILE* file, Header& header) {
+    return fread(&header, sizeof(header), 1, file) == 1
+      && header.magic == MAGIC && header.width > 0 && header.height > 0;
+  }
+
+  /** Loads the raw (not premultiplied) pixels. Empty image on failure. */
+  inline Img load (const char* path) {
+    Img image {};
     FILE* file = fopen(path, "rb");
+    if (!file) return image;
 
-    if (file) {
-      Header header{};
-      fread(&header, sizeof(header), 1, file);
-      BitmapRef image = Bitmap::Create(header.width, header.height, true);
-
-      for (uint32_t i = 0; i < header.height * header.width; i++) {
-        Color color;
-        fread(&color, sizeof(color), 1, file);
-        ((Color*)image->pixels())[i] = color;
+    Header header{};
+    if (readHeader(file, header)) {
+      image.pixels.resize(header.height * header.width);
+      if (fread(image.pixels.data(), sizeof(Color), image.pixels.size(), file) == image.pixels.size()) {
+        image.width = header.width;
+        image.height = header.height;
+      } else {
+        image.pixels.clear();
       }
-      return image;
     }
 
     fclose(file);
-    return nullptr;
+    return image;
+  }
+
+  /**
+   * Loads an image ready for blitting. Requires the R8G8B8A8 pixel format.
+   * @param flags Bitmap::Flags, e.g. Flag_ReadOnly | Flag_Chipset for chipsets
+   * @return nullptr on failure
+   */
+  inline BitmapRef loadRef (const char* path, uint32_t flags = Bitmap::Flag_ReadOnly) {
+    iprintf("loading %s: ", path);
+    FILE* file = fopen(path, "rb");
+    if (!file) {
+      return nullptr;
+    }
+
+    BitmapRef image;
+    Header header{};
+    if (readHeader(file, header)) {
+      image = Bitmap::Create(header.width, header.height, true);
+      auto* row = static_cast<uint8_t*>(image->pixels());
+
+      for (int y = 0; y < header.height; y++, row += image->pitch()) {
+        Color* pixels = reinterpret_cast<Color*>(row);
+        if (fread(pixels, sizeof(Color), header.width, file) != header.width) {
+          image.reset();
+          break;
+        }
+        premultiply(pixels, header.width);
+      }
+
+      if (image) image->CheckPixels(flags);
+      iprintf("ok\n");
+    }
+    
+    fclose(file);
+    return image;
   }
 }

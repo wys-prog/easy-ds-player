@@ -102,7 +102,7 @@ void Game_Interpreter_Map::OnMapChange() {
 }
 
 bool Game_Interpreter_Map::RequestMainMenuScene(int subscreen_id, int actor_index, bool is_db_actor) {
-	auto& game_config = *Data::Read(Player::game_config);
+	auto& game_config = Player::game_config;
 	if (game_config.patch_direct_menu.Get() && subscreen_id == -1) {
 		subscreen_id = Main_Data::game_variables->Get(game_config.patch_direct_menu.Get());
 		actor_index = Main_Data::game_variables->Get(game_config.patch_direct_menu.Get() + 1);

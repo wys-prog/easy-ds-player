@@ -259,7 +259,7 @@ std::vector<std::vector<uint8_t>> EXEReader::GetLogos() {
 		return {};
 	}
 
-	auto& player_config = *Data::Read(Player::player_config);
+	auto& player_config = Player::player_config;
 	if (player_config.show_startup_logos.Get() == ConfigEnum::StartupLogos::None) {
 		return {};
 	}

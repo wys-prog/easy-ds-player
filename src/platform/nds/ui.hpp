@@ -16,35 +16,44 @@
 
 #pragma once
 
+#include <nds.h>
 #include <cstdio>
+
 #include "baseui.h"
 #include "bitmap.h"
-
 #include "ndsui.hpp"
+#include "keys.h"
 
 namespace NinDS {
   class NinUi: public BaseUi {
-  private:
   public:
     NinUi(long int& x, long int& y, const Game_Config &cfg): BaseUi(cfg) {
       GraphicSoftware::init();
-      main_surface = Bitmap::Create(x, y, false);
+      //Bitmap::SetFormat(format_R8G8B8A8_a().format());
+      main_surface = Bitmap::Create(SCREEN_TARGET_WIDTH, SCREEN_TARGET_HEIGHT, true);
     }
-
+    
     void UpdateDisplay (void) override {
-      /** This looks UGLY. */
-      Color* pixels = (Color*)this->main_surface->pixels();
-      GraphicSoftware::drawImage(0, 0, 191, 255, pixels);
-
-      swiWaitForVBlank();
+      auto pixels = this->main_surface->pixels();
+      GraphicSoftware::drawImage(0, 0, 192, 256, (Color*)pixels, this->main_surface->pitch());
     }
 
     bool ProcessEvents (void) override {
+      scanKeys();
+      u32 down = keysDown();
+      
+      this->keys[Input::Keys::UP] = down & KEY_UP;
+      this->keys[Input::Keys::DOWN] = down & KEY_DOWN;
+      this->keys[Input::Keys::LEFT] = down & KEY_LEFT;
+      this->keys[Input::Keys::RIGHT] = down & KEY_RIGHT;
+      this->keys[Input::Keys::A] = down & KEY_A;
+      this->keys[Input::Keys::B] = down & KEY_B;
+
       return true;
     }
 
     bool HandleErrorOutput(const std::string& msg) override {
-      printf("err: %s", msg.c_str());
+      iprintf("err: %s", msg.c_str());
       return true;
     }
 

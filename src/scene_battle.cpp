@@ -100,7 +100,7 @@ void Scene_Battle::Start() {
 	enemyai_algos.push_back(EnemyAi::CreateAlgorithm(EnemyAi::RpgRtCompat::name));
 	enemyai_algos.push_back(EnemyAi::CreateAlgorithm(EnemyAi::RpgRtImproved::name));
 
-	auto& player_config = *Data::Read(Player::player_config);
+	auto& player_config = Player::player_config;
 
 	if (lcf::Data::system.easyrpg_default_actorai == -1 || (Player::debug_flag && !player_config.autobattle_algo.Get().empty())) {
 		if (player_config.autobattle_algo.Get().empty()) {

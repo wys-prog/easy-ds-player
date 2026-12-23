@@ -77,7 +77,7 @@ void Scene_Menu::vUpdate() {
 void Scene_Menu::CreateCommandWindow() {
 	// Create Options Window
 	std::vector<std::string> options;
-	auto& player_config = *Data::Read(Player::player_config);
+	auto& player_config = Player::player_config;
 
 	if (Player::IsRPG2k()) {
 		command_options.push_back(Item);

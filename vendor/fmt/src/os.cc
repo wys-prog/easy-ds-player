@@ -38,7 +38,7 @@
 #    include <climits>  // CHAR_BIT
 #  endif
 #endif
-
+#include <cstdio>
 #ifdef _WIN32
 #  ifndef S_IRUSR
 #    define S_IRUSR _S_IREAD

@@ -101,6 +101,7 @@
 
 #ifdef __NDS__
 #include "platform/nds/storage.hpp"
+#include "platform/nds/ndsdebug.hpp"
 #include <nds.h>
 #endif // __NDS__??
 
@@ -144,8 +145,8 @@ namespace Player {
 	std::string record_input_path;
 	std::string command_line;
 	int rng_seed  = -1;
-	Data::Storage<Game_ConfigPlayer> player_config;
-	Data::Storage<Game_ConfigGame> game_config;
+	Game_ConfigPlayer player_config WELL_PLACED_BSS;
+	Game_ConfigGame game_config WELL_PLACED_BSS;
 #ifdef EMSCRIPTEN
 	std::string emscripten_game_name;
 #endif
@@ -173,7 +174,7 @@ void Player::Init(std::vector<std::string> args) {
 	frames = 0;
 
 	// Must be called before the first call to Output
-	Graphics::Init();
+	TRACK(Graphics::Init());
 
 #ifdef _WIN32
 	SetConsoleOutputCP(65001);
@@ -196,29 +197,29 @@ void Player::Init(std::vector<std::string> args) {
 
 	Output::Debug("CLI: {}", command_line);
 
-	Game_Clock::logClockInfo();
+	TRACK(Game_Clock::logClockInfo());
 	if (rng_seed < 0) {
 		Rand::SeedRandomNumberGenerator(time(NULL));
 	} else {
 		Rand::SeedRandomNumberGenerator(rng_seed);
 	}
 
-	Main_Data::Init();
+	TRACK(Main_Data::Init());
 
-	DisplayUi.reset();
+	TRACK(DisplayUi.reset());
 
 	if(! DisplayUi) {
 #ifdef __NDS__
-	DisplayUi = BaseUi::CreateUi(256, 192, cfg);
+	TRACK(DisplayUi = BaseUi::CreateUi(256, 192, cfg));
 #else
 	DisplayUi = BaseUi::CreateUi(Player::screen_width, Player::screen_height, cfg);
 #endif // __NDS__?
 	}
 
-	Input::Init(cfg.input, replay_input_path, record_input_path);
-	Input::AddRecordingData(Input::RecordingData::CommandLine, command_line);
+	TRACK(Input::Init(cfg.input, replay_input_path, record_input_path));
+	TRACK(Input::AddRecordingData(Input::RecordingData::CommandLine, command_line));
 
-	player_config = std::move(cfg.player);
+	TRACK(player_config = std::move(cfg.player));
 
 	last_auto_screenshot = Game_Clock::now();
 }
@@ -228,8 +229,8 @@ void Player::Run() WELL_PLACED_FUNC;
 void Player::Run() {
 	Instrumentation::Init("EasyRPG-Player");
 
-	Scene::Push(std::make_shared<Scene_Logo>());
-	Graphics::UpdateSceneCallback();
+	TRACK(Scene::Push(std::make_shared<Scene_Logo>()));
+	TRACK(Graphics::UpdateSceneCallback());
 
 	reset_flag = false;
 
@@ -245,6 +246,8 @@ void Player::Run() {
 	}
 #endif
 }
+
+void Player::MainLoop() WELL_PLACED_FUNC;
 
 void Player::MainLoop() {
 	Instrumentation::FrameScope iframe;
@@ -293,17 +296,15 @@ void Player::MainLoop() {
 		return;
 	}
 
-	/** Using this would reduce the amount of calls! Even two is too much, when you can have just one! */
-	auto& confignow = *Data::Read(Player::player_config);
-
-	if (confignow.automatic_screenshots.Get() && FileFinder::Game()) {
+	if (Player::player_config.automatic_screenshots.Get() && FileFinder::Game()) {
 		auto diff = std::chrono::duration_cast<std::chrono::seconds>(Game_Clock::now() - last_auto_screenshot);
-		if (diff.count() >= confignow.automatic_screenshots_interval.Get()) {
+		if (diff.count() >= Player::player_config.automatic_screenshots_interval.Get()) {
 			last_auto_screenshot = Game_Clock::now();
 			Output::TakeScreenshot(true);
 		}
 	}
 
+#ifndef __NDS__
 	auto frame_limit = DisplayUi->GetFrameLimit();
 	if (frame_limit == Game_Clock::duration()) {
 		return;
@@ -316,6 +317,9 @@ void Player::MainLoop() {
 		iframe.End();
 		Game_Clock::SleepFor(next - now);
 	}
+#else
+	swiWaitForVBlank();
+#endif
 }
 
 void Player::Pause() {
@@ -429,7 +433,7 @@ int Player::GetFrames() {
 }
 
 void Player::Exit() {
-	if (Data::Read(player_config)->settings_autosave.Get()) {
+	if (player_config.settings_autosave.Get()) {
 		Scene_Settings::SaveConfig(true);
 	}
 
@@ -466,11 +470,9 @@ Game_Config Player::ParseCommandLine() {
 	is_easyrpg_project = false;
 	Game_Battle::battle_test.enabled = false;
 
-	std::stringstream ss;
 	for (size_t i = 1; i < arguments.size(); ++i) {
-		ss << arguments[i] << " ";
+		command_line += arguments[i] + " ";
 	}
-	command_line = ss.str();
 
 	CmdlineParser cp(arguments);
 	auto cfg = Game_Config::Create(cp);
@@ -786,8 +788,7 @@ void Player::CreateGameObjects() {
 		exfont_stream = FileFinder::OpenImage(".", "ExFont");
 	}
 
-	auto config = *Data::Read(game_config);
-	int& engine = config.engine;
+	int& engine = game_config.engine;
 
 #ifndef EMSCRIPTEN
 	// Attempt reading ExFont and version information from RPG_RT.exe (not supported on Emscripten)
@@ -803,8 +804,8 @@ void Player::CreateGameObjects() {
 			version_info.Print();
 			bool is_patch_maniac;
 			engine = version_info.GetEngineType(is_patch_maniac);
-			if (!config.patch_override) {
-				config.patch_maniac.Set(is_patch_maniac);
+			if (!game_config.patch_override) {
+				game_config.patch_maniac.Set(is_patch_maniac);
 			}
 		}
 
@@ -844,26 +845,26 @@ void Player::CreateGameObjects() {
 
 	Main_Data::filefinder_rtp = std::make_unique<FileFinder_RTP>(no_rtp_flag, no_rtp_warning_flag, rtp_path);
 
-	if (!config.patch_override) {
+	if (!game_config.patch_override) {
 		if (!FileFinder::Game().FindFile("harmony.dll").empty()) {
-			config.patch_key_patch.Set(true);
+			game_config.patch_key_patch.Set(true);
 		}
 
 		if (!FileFinder::Game().FindFile("dynloader.dll").empty()) {
-			config.patch_dynrpg.Set(true);
+			game_config.patch_dynrpg.Set(true);
 			Output::Debug("This game uses DynRPG. Depending on the plugins used it will not run properly.");
 		}
 
 		if (!FileFinder::Game().FindFile("accord.dll").empty()) {
-			config.patch_maniac.Set(true);
+			game_config.patch_maniac.Set(true);
 		}
 
 		if (!FileFinder::Game().FindFile(DESTINY_DLL).empty()) {
-			config.patch_destiny.Set(true);
+			game_config.patch_destiny.Set(true);
 		}
 	}
 
-	config.PrintActivePatches();
+	game_config.PrintActivePatches();
 
 	ResetGameObjects();
 
@@ -941,9 +942,8 @@ void Player::ResetGameObjects() {
 	Main_Data::game_switches->SetLowerLimit(lcf::Data::switches.size());
 
 	auto min_var = lcf::Data::system.easyrpg_variable_min_value;
-	auto& game_config = *Data::Read(Player::game_config);
 	if (min_var == 0) {
-		if ((game_config.patch_maniac.Get() & 1) == 1) {
+		if ((Player::game_config.patch_maniac.Get() & 1) == 1) {
 			min_var = std::numeric_limits<Game_Variables::Var_t>::min();
 		} else {
 			min_var = Player::IsRPG2k3() ? Game_Variables::min_2k3 : Game_Variables::min_2k;
@@ -951,7 +951,7 @@ void Player::ResetGameObjects() {
 	}
 	auto max_var = lcf::Data::system.easyrpg_variable_max_value;
 	if (max_var == 0) {
-		if ((game_config.patch_maniac.Get() & 1) == 1) {
+		if ((Player::game_config.patch_maniac.Get() & 1) == 1) {
 			max_var = std::numeric_limits<Game_Variables::Var_t>::max();
 		} else {
 			max_var = Player::IsRPG2k3() ? Game_Variables::max_2k3 : Game_Variables::max_2k;
@@ -1189,27 +1189,27 @@ void Player::LoadSavegame(const std::string& save_name, int save_id) {
 		return;
 	}
 
-	std::stringstream verstr;
+	std::string verstr;
 	int ver = save->easyrpg_data.version;
 	if (ver == 0) {
-		verstr << "RPG_RT or EasyRPG Player Pre-0.6.0";
+		verstr = "RPG_RT or EasyRPG Player Pre-0.6.0";
 	} else if (ver >= 10000) {
-		verstr << "Unknown Engine";
+		verstr = "Unknown Engine";
 	} else {
-		verstr << "EasyRPG Player ";
+		verstr = "EasyRPG Player ";
 		char verbuf[64];
 		snprintf(verbuf, std::size(verbuf), "%d.%d.%d", ver / 1000 % 10, ver / 100 % 10, ver / 10 % 10);
-		verstr << verbuf;
+		verstr = verbuf;
 		if (ver % 10 > 0) {
-			verstr << "." << ver % 10;
+			verstr += "." + ver % 10;
 		}
 	}
 
-	Output::Debug("Savegame version {} ({})", ver, verstr.str());
+	Output::Debug("Savegame version {} ({})", ver, verstr);
 
 	if (ver > PLAYER_SAVEGAME_VERSION) {
 		Output::Warning("This savegame was created with {} which is newer than the current version of EasyRPG Player ({})",
-			verstr.str(), Version::STRING);
+			verstr, Version::STRING);
 	}
 
 	// Compatibility hacks for old EasyRPG Player saves.
@@ -1437,6 +1437,7 @@ std::string Player::GetFullVersionString() {
 }
 
 void Player::PrintUsage() {
+#ifndef __NDS__
 	std::cout <<
 R"(EasyRPG Player - An open source interpreter for RPG Maker 2000/2003 games.
 
@@ -1594,6 +1595,7 @@ when the startup directory does not contain a valid game (and the game browser
 loads)
 
 Alex, EV0001 and the EasyRPG authors wish you a lot of fun!)" << std::endl;
+#endif
 }
 
 bool Player::IsCP932() {

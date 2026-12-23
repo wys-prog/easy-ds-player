@@ -308,7 +308,7 @@ void Spriteset_Map::CalculateMapRenderOffset() {
 	panorama->SetRenderOy(0);
 	screen->SetViewport(Rect());
 
-	if (Data::Read(Player::game_config)->fake_resolution.Get()) {
+	if (Player::game_config.fake_resolution.Get()) {
 		// Resolution hack for tiles and sprites
 		map_tiles_x = std::max<int>(Game_Map::GetTilesX(), 20) * TILE_SIZE;
 		map_tiles_y = std::max<int>(Game_Map::GetTilesY(), 15) * TILE_SIZE;
@@ -328,7 +328,7 @@ void Spriteset_Map::CalculateMapRenderOffset() {
 
 void Spriteset_Map::CalculatePanoramaRenderOffset() {
 	// Resolution hack for Panorama
-	if (Data::Read(Player::game_config)->fake_resolution.Get()) {
+	if (Player::game_config.fake_resolution.Get()) {
 		if (Game_Map::Parallax::FakeXPosition()) {
 			panorama->SetRenderOx((Player::screen_width - SCREEN_TARGET_WIDTH) / 2);
 		}

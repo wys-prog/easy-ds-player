@@ -20,14 +20,6 @@
 
 #ifdef __NDS__
 #include "platform/nds/upgrade/bitmap.hpp"
-
-struct ImageOut {
-	int width = 0;
-	int height = 0;
-	void* pixels = nullptr;
-	int bpp = 0;
-};
-
 #else
 
 // Headers
@@ -730,6 +722,14 @@ inline void Bitmap::SetFont(FontRef font) {
 inline int Bitmap::GetOriginalBpp() const {
 	return original_bpp;
 }
+
+struct ImageOut {
+	int width = 0;
+	int height = 0;
+	void* pixels = nullptr;
+	int bpp = 0;
+};
+
 
 #endif
 

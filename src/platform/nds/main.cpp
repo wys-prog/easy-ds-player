@@ -23,19 +23,20 @@
 #include "ui.hpp"
 
 #include "ndsui.hpp"
+#include "ndsdebug.hpp"
 
 #pragma message("Building an NDS main!")
 
-int main (void) {
+
+int player_main (int, char**) ITCM_CODE;
+
+int player_main (int argc, char** argv) {
   consoleDemoInit();
 
   if (! fatInitDefault()) crash("cannot init libfat!");
-  
-  iprintf("easy-ds-player...\n");
 
-
-  Player::Init({});
-  Player::Run();
+  TRACK(Player::Init({}));
+  TRACK(Player::Run());
 
   return Player::exit_code;
 }
