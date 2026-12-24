@@ -1128,7 +1128,7 @@ void Player::LoadFonts() {
 	auto gothic = FileFinder::OpenFont("Font");
 	if (gothic) {
 		auto ft = Font::CreateFtFont(std::move(gothic), 12, false, false);
-		player_config.font1.SetLocked(ft != nullptr);
+		Data::Read(player_config)->font1.SetLocked(ft != nullptr);
 		if (ft) {
 			Font::SetDefault(ft, false);
 		}
@@ -1137,7 +1137,7 @@ void Player::LoadFonts() {
 	auto mincho = FileFinder::OpenFont("Font2");
 	if (mincho) {
 		auto ft = Font::CreateFtFont(std::move(mincho), 12, false, false);
-		player_config.font2.SetLocked(ft != nullptr);
+		Data::Read(player_config)->font2.SetLocked(ft != nullptr);
 		if (ft) {
 			Font::SetDefault(ft, true);
 		}

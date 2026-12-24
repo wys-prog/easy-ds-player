@@ -354,6 +354,7 @@ bool Sdl2Ui::RefreshDisplayMode() {
 		flags |= SDL_WINDOW_ALLOW_HIGHDPI;
 		#endif
 
+		auto& vcfg = *Data::Read(this->vcfg);
 		// Create our window
 		if (vcfg.window_x.Get() < 0 || vcfg.window_y.Get() < 0 || vcfg.window_height.Get() <= 0 || vcfg.window_width.Get() <= 0) {
 			sdl_window = SDL_CreateWindow(GAME_TITLE,
@@ -562,10 +563,12 @@ bool Sdl2Ui::ProcessEvents() {
 
 void Sdl2Ui::SetScalingMode(ConfigEnum::ScalingMode mode) {
 	window.size_changed = true;
+	auto& vcfg = *Data::Read(this->vcfg);
 	vcfg.scaling_mode.Set(mode);
 }
 
 void Sdl2Ui::ToggleStretch() {
+	auto& vcfg = *Data::Read(this->vcfg);
 	window.size_changed = true;
 	vcfg.stretch.Toggle();
 }
@@ -573,6 +576,7 @@ void Sdl2Ui::ToggleStretch() {
 void Sdl2Ui::ToggleVsync() {
 #if SDL_VERSION_ATLEAST(2, 0, 18)
 	// Modifying vsync requires recreating the renderer
+	auto& vcfg = *Data::Read(this->vcfg);
 	vcfg.vsync.Toggle();
 
 	if (SDL_RenderSetVSync(sdl_renderer, int(vcfg.vsync.Get())) == 0) {
@@ -614,13 +618,15 @@ void Sdl2Ui::UpdateDisplay() {
 
 		float want_aspect = (float)main_surface->width() / main_surface->height();
 		float real_aspect = width_float / height_float;
-
+		
 		auto do_stretch = [this]() {
+			auto& vcfg = *Data::Read(this->vcfg);
 			if (vcfg.stretch.Get()) {
 				viewport.x = 0;
 				viewport.w = window.width;
 			}
 		};
+		auto& vcfg = *Data::Read(this->vcfg);
 
 		if (vcfg.scaling_mode.Get() == ConfigEnum::ScalingMode::Integer) {
 			// Integer division on purpose
@@ -682,6 +688,7 @@ void Sdl2Ui::UpdateDisplay() {
 	}
 
 	SDL_RenderClear(sdl_renderer);
+	auto& vcfg = *Data::Read(this->vcfg);
 	if (vcfg.scaling_mode.Get() == ConfigEnum::ScalingMode::Bilinear && window.scale > 0.f) {
 		// Render game texture on the scaled texture
 		SDL_SetRenderTarget(sdl_renderer, sdl_texture_scaled);
@@ -785,7 +792,7 @@ void Sdl2Ui::ProcessWindowEvent(SDL_Event &evnt) {
 	int state = evnt.window.event;
 
 	if (state == SDL_WINDOWEVENT_FOCUS_LOST) {
-		auto cfg = vcfg;
+		auto cfg = *Data::Read(vcfg);
 		vGetConfig(cfg);
 		if (!cfg.pause_when_focus_lost.Get()) {
 			return;

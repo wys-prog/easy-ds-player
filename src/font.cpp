@@ -90,7 +90,7 @@ namespace {
 		}
 		auto* gothic = find_glyph(SHINONOME_GOTHIC, code);
 		return gothic != NULL ? gothic : find_fallback_glyph(code);
-		#else
+#else
 		return find_fallback_glyph(code);
 #endif
 	}
@@ -671,7 +671,7 @@ void Font::ResetDefault() {
 	SetDefault(nullptr, false);
 
 #ifdef HAVE_FREETYPE
-	auto& cfg = Player::player_config;
+	auto& cfg = *Data::Read(Player::player_config);
 	if (!cfg.font1.Get().empty()) {
 		auto is = FileFinder::Root().OpenInputStream(cfg.font1.Get());
 		SetDefault(CreateFtFont(std::move(is), cfg.font1_size.Get(), false, false), false);
@@ -737,6 +737,7 @@ Rect Font::GetSize(const ShapeRet& shape_ret) const {
 
 Point Font::Render(Bitmap& dest, int const x, int const y, const Bitmap& sys, int color, char32_t glyph) const {
 	if (EP_UNLIKELY(Utils::IsControlCharacter(glyph))) {
+
 		return {};
 	}
 

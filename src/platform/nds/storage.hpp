@@ -18,8 +18,6 @@
 
 #include <cstdio>
 
-#ifdef __NDS__
-
 namespace Data {
   static inline void generateFilename(char (&name)[5], uint32_t id) {
     constexpr char chars[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_-";
@@ -114,6 +112,3 @@ namespace Data {
     return std::move(Read<T>(storage));
   }
 }
-#else
-#warning TODO!!
-#endif
