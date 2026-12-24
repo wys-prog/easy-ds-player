@@ -18,6 +18,9 @@
 #ifndef EP_BITMAP_H
 #define EP_BITMAP_H
 
+#ifdef __NDS__
+#include "platform/nds/super/bitmap.hpp"
+#else
 // Headers
 #include <cstdint>
 #include <string>
@@ -745,4 +748,5 @@ inline int Bitmap::GetOriginalBpp() const {
 	return original_bpp;
 }
 
+#endif
 #endif

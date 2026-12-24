@@ -34,6 +34,8 @@
 #  include "platform/psvita/ui.h"
 #elif defined(__SWITCH__)
 #  include "platform/switch/ui.h"
+#elif defined(__NDS__)
+#	 include "platform/nds/ui.hpp"
 #endif
 
 std::shared_ptr<BaseUi> DisplayUi;

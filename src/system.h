@@ -18,8 +18,10 @@
 #ifndef EP_SYSTEM_H
 #define EP_SYSTEM_H
 
+#ifndef __NDS__
 #if !(defined(USE_SDL) || defined(PLAYER_UI))
 #  error "This build doesn't target a backend"
+#endif
 #endif
 
 /*
