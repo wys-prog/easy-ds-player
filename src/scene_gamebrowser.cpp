@@ -34,6 +34,7 @@
 
 Scene_GameBrowser::Scene_GameBrowser() {
 	type = Scene::GameBrowser;
+	iprintf("game bwowzew\n");
 }
 
 void Scene_GameBrowser::Start() {

@@ -26,8 +26,11 @@ PROJECT_CXX_DEFINES = {
     "LCF_SUPPORT_XML=0",
     "__POSIX_VISIBLE=1",
     "__GNU_VISIBLE=1",
-    --"__BSD_VISIBLE=1",
-    --"__MISC_VISIBLE=1"
+    "__BSD_VISIBLE=1",
+    "__MISC_VISIBLE=1",
+    "FMT_OPTIMIZE_SIZE=2",
+    "FMT_USE_LOCALE=0",
+    --"FMT_BUILTIN_TYPES=0",
 }
 
 PROJECT_C_FLAGS = {
@@ -83,11 +86,6 @@ PROJECT_LD_FLAGS = {
     "-Wl,-Map,build/easy-ds-player.map",
     "-Wl,--cref",
 
-    "-Wl,--wrap=malloc",
-    "-Wl,--wrap=free",
-    "-Wl,--wrap=calloc",
-    "-Wl,--wrap=realloc",
-
     "-flto"
 }
 
@@ -98,7 +96,8 @@ PROJECT_INCLUDE_DIRS = {
     "vendor/liblcf/src/",
     "vendor/liblcf/src/generated",
     "vendor/liblcf/src/generated/src",
-    "src",
+    "src/",
+    "src/platform/nds/in/"
 }
 
 PROJECT_LINK_DIRS = {}
@@ -117,21 +116,26 @@ PROJECT_DEPENDENCIES = {
     {name="liblcf", vendor="liblcf", headers={"lcf"},          libs={"lcf"},         required=true}
 }
 
-NDS_TITLE = "EasyRPG Player"
-NDS_SUBTITLE1 = "EasyRPG Player on Nintendo DS!"
-NDS_SUBTITLE2 = "Made with love <3"
-NDS_OUTPUT_NAME = "easy-ds-player.nds"
-NDS_GAME_ICON = nil
-NDS_ARM7_ELF = nil
-NDS_FILES_DIR = nil
+local NDS_TITLE = "EasyRPG Player"
+local NDS_SUBTITLE1 = "EasyRPG Player on Nintendo DS!"
+local NDS_SUBTITLE2 = "Made with love <3"
+local NDS_OUTPUT_NAME = "easy-ds-player.nds"
+local NDS_GAME_ICON = nil
+local NDS_ARM7_ELF = nil
+local NDS_FILES_DIR = nil
 
 PROJECT_C_SOURCES = {
     "src/platform/nds/**.c",
+    "vendor/libpng/*.c",
+    "vendor/zlib/*.c",
 }
 
 PROJECT_CXX_SOURCES = {
     "src/*.cpp",
     "src/platform/nds/**.cpp",
+    "vendor/liblcf/src/**.cpp",
+    "vendor/liblcf/src/generated/**.cpp",
+    "vendor/fmt/src/*.cc"
 }
 
 PROJECT_ASM_SOURCES = { }
@@ -204,6 +208,12 @@ local CALICO = DEVKITPRO and path.join(DEVKITPRO, "calico") or nil
 local LIBNDS = DEVKITPRO and path.join(DEVKITPRO, "libnds") or nil
 local TOOLS_BIN = DEVKITPRO and path.join(DEVKITPRO, "tools/bin") or nil
 local ARM_BIN = DEVKITARM and path.join(DEVKITARM, "bin") or nil
+
+local THIRD_PARTY_OBJECT = existing_file({
+    "src/platform/nds/prebuilt/thirdparty",
+    "src/platform/nds/prebuilt/thirdparty.o",
+    "src/platform/nds/prebuilt/thirdparty.obj",
+})
 
 local function find_tool(name)
     local suffix = is_plat("windows") and ".exe" or ""
@@ -309,6 +319,10 @@ if os.isdir(path.join(CALICO, "lib")) then
     add_linkdirs(path.join(CALICO, "lib"))
 end
 
+if os.isdir(path.join(LIBNDS, "lib")) then
+    add_linkdirs(path.join(LIBNDS, "lib"))
+end
+
 target("easy-ds-player")
     set_kind("binary")
     set_toolchains("devkitarm_nds")
@@ -323,10 +337,18 @@ target("easy-ds-player")
     add_asflags("-mcpu=arm946e-s", "-mthumb", {force = true})
     add_ldflags("-mcpu=arm946e-s", "-mthumb", {force = true})
     add_links(
-        "calico_ds9",
+        "fat",
         "nds9",
-        "fat"
+        "calico_ds9"
     )
+
+    if THIRD_PARTY_OBJECT then
+        print("[thirdparty] Using prebuilt object: " .. THIRD_PARTY_OBJECT)
+
+        add_ldflags(THIRD_PARTY_OBJECT, {force = true})
+    else
+        print("[thirdparty] No prebuilt thirdparty object found; skipping.")
+    end
 
     on_load(function ()
         for _, dep in ipairs(PROJECT_DEPENDENCIES) do
@@ -426,7 +448,7 @@ target("easy-ds-player")
         end
 
         table.insert(args,
-            NDS_TITLE .. ";" .. NDS_SUBTITLE1 .. ";" .. NDS_SUBTITLE2
+            tostring(NDS_TITLE) .. ";" .. tostring(NDS_SUBTITLE1) .. ";" .. tostring(NDS_SUBTITLE2)
         )
 
         -- Optional ROM filesystem

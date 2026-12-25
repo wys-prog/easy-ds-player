@@ -37,9 +37,12 @@
 #include "string_view.h"
 
 /** 2D affine matrix: u = xx*x + xy*y + x0, v = yx*x + yy*y + y0 */
+
+using affine_t = float;
+
 struct Affine {
-	double xx = 1, xy = 0, x0 = 0;
-	double yx = 0, yy = 1, y0 = 0;
+	affine_t xx = 1, xy = 0, x0 = 0;
+	affine_t yx = 0, yy = 1, y0 = 0;
 };
 
 /**

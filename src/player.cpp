@@ -90,6 +90,10 @@
 #include "platform/android/android.h"
 #endif
 
+#ifdef __NDS__
+#include <nds.h>
+#endif
+
 #ifndef __EMSCRIPTEN__
 // This is not used on Emscripten.
 #include "exe_reader.h"
@@ -232,6 +236,11 @@ void Player::Run() {
 }
 
 void Player::MainLoop() {
+	putchar((int)'m');
+#ifdef __NDS__
+	swiWaitForVBlank();
+#endif
+
 	Instrumentation::FrameScope iframe;
 
 	const auto frame_time = Game_Clock::now();
@@ -286,6 +295,7 @@ void Player::MainLoop() {
 		}
 	}
 
+#ifndef __NDS__
 	auto frame_limit = DisplayUi->GetFrameLimit();
 	if (frame_limit == Game_Clock::duration()) {
 		return;
@@ -298,6 +308,7 @@ void Player::MainLoop() {
 		iframe.End();
 		Game_Clock::SleepFor(next - now);
 	}
+#endif
 }
 
 void Player::SetFrameSkip(int percentage) {

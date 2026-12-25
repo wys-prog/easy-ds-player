@@ -47,6 +47,9 @@ std::shared_ptr<BaseUi> BaseUi::CreateUi(long width, long height, const Game_Con
 	return std::make_shared<Sdl2Ui>(width, height, cfg);
 #elif USE_SDL==1
 	return std::make_shared<SdlUi>(width, height, cfg);
+#elif defined(__NDS__)
+	long x = 256, y = 192;
+	return std::make_shared<PLAYER_UI>(x, y, cfg);
 #elif defined(PLAYER_UI)
 	return std::make_shared<PLAYER_UI>(width, height, cfg);
 #else

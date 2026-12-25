@@ -177,6 +177,8 @@ FilesystemView Game_Config::GetGlobalConfigFilesystem() {
 		if (LibretroUi::environ_cb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &dir) && dir) {
 			path = FileFinder::MakePath(dir, "easyrpg-player");
 		}
+#elif defined(__NDS__)
+		path = "fat:/data/easyrpg-player/";
 #elif defined(__ANDROID__)
 		// Never called, passed as argument on startup
 #elif defined(_WIN32)

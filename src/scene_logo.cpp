@@ -61,6 +61,7 @@ void Scene_Logo::Start() {
 }
 
 void Scene_Logo::vUpdate() {
+	iprintf("x");
 	if (current_logo_index == 0 && frame_counter == 0) {
 		Font::ResetDefault();
 
@@ -73,6 +74,7 @@ void Scene_Logo::vUpdate() {
 	}
 
 	++frame_counter;
+	iprintf("fc:%d\n", frame_counter);
 
 	if (Input::IsPressed(Input::SHIFT)) {
 		DrawTextOnLogo(true);
@@ -86,6 +88,7 @@ void Scene_Logo::vUpdate() {
 
 	// other logos do not invoke the slow CreateGameObjects: display them longer
 	bool frame_limit_reached = (frame_counter == (current_logo_index == 0 ? 60 : 90));
+	iprintf("lim? %s", (frame_limit_reached ? "yup" : "no"));
 
 	if (skip_logos ||
 		frame_limit_reached ||
