@@ -92,12 +92,16 @@
 
 #ifdef __NDS__
 #include <nds.h>
+#define PLACEDBSS DTCM_BSS
+#else
+#define PLACEDBSS
 #endif
 
 #ifndef __EMSCRIPTEN__
 // This is not used on Emscripten.
 #include "exe_reader.h"
 #endif
+#include "scene_gamebrowser.h"
 
 using namespace std::chrono_literals;
 
@@ -131,14 +135,14 @@ namespace Player {
 	std::shared_ptr<Meta> meta;
 	FileExtGuesser::RPG2KFileExtRemap fileext_map;
 	std::string startup_language;
-	Translation translation;
+	Translation translation PLACEDBSS;
 	int frames;
 	std::string replay_input_path;
 	std::string record_input_path;
 	std::string command_line;
 	int rng_seed = -1;
-	Game_ConfigPlayer player_config;
-	Game_ConfigGame game_config;
+	Game_ConfigPlayer player_config PLACEDBSS;
+	Game_ConfigGame game_config PLACEDBSS;
 
 	int frame_draw_accumulator = 0;
 	int frame_draw_percentage = 100;
@@ -217,7 +221,8 @@ void Player::Init(std::vector<std::string> args) {
 void Player::Run() {
 	Instrumentation::Init("EasyRPG-Player");
 
-	Scene::Push(std::make_shared<Scene_Logo>());
+	//Scene::Push(std::make_shared<Scene_Logo>());
+	Scene::Push(std::make_shared<Scene_GameBrowser>());
 	Graphics::UpdateSceneCallback();
 
 	reset_flag = false;
@@ -235,12 +240,39 @@ void Player::Run() {
 #endif
 }
 
-void Player::MainLoop() {
-	putchar((int)'m');
 #ifdef __NDS__
+static void _ndsMainLoop (void) {
 	swiWaitForVBlank();
+
+	Instrumentation::FrameScope iframe;
+	Player::UpdateInput();
+
+	if (!DisplayUi->ProcessEvents()) {
+		Scene::PopUntil(Scene::Null);
+		Player::Exit();
+		return;
+	}
+
+	Scene::old_instances.clear();
+	Scene::instance->MainFunction();
+	Graphics::GetMessageOverlay().Update();
+	Input::UpdateSystem();
+
+	Player::Draw();
+
+	Scene::old_instances.clear();
+
+	if (!Transition::instance().IsActive() && Scene::instance->type == Scene::Null) {
+		Player::Exit();
+		return;
+	}
+
+	/** @todo screenshots */
+}
 #endif
 
+void Player::MainLoop() {
+#ifndef __NDS__
 	Instrumentation::FrameScope iframe;
 
 	const auto frame_time = Game_Clock::now();
@@ -295,7 +327,6 @@ void Player::MainLoop() {
 		}
 	}
 
-#ifndef __NDS__
 	auto frame_limit = DisplayUi->GetFrameLimit();
 	if (frame_limit == Game_Clock::duration()) {
 		return;
@@ -308,6 +339,8 @@ void Player::MainLoop() {
 		iframe.End();
 		Game_Clock::SleepFor(next - now);
 	}
+#else
+	_ndsMainLoop();
 #endif
 }
 

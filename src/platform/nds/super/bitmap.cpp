@@ -39,6 +39,10 @@
 #include "bitmap_hslrgb.h"
 #include <iostream>
 
+#ifdef __NDS__
+#include "../heap.hpp"
+#endif
+
 namespace {
 	inline uint8_t Mul(int a, int b) {
 		int t = a * b + 128;
@@ -151,6 +155,9 @@ void Bitmap::Store(int x, int y, Px px) {
 		| (uint32_t(px.b) << format.b.shift);
 	if (format.alpha_type != PF::NoAlpha) {
 		c |= uint32_t(px.a) << format.a.shift;
+	} else {
+		// Keep the unused byte at 0xFF: the display backend or ToneBlit may read it as alpha
+		c |= ~((0xFFu << format.r.shift) | (0xFFu << format.g.shift) | (0xFFu << format.b.shift));
 	}
 	std::memcpy(p, &c, 4);
 }
@@ -662,6 +669,7 @@ void Bitmap::Init(int width, int height, void* pixels, int pitch) {
 		owned.reset(static_cast<uint8_t*>(std::calloc(height, pitch_)));
 		data = owned.get();
 		if (!data) {
+			nds::seeHeap();
 			Output::Error("Couldn't create {}x{} image.", width, height);
 		}
 	}

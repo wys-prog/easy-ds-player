@@ -1,0 +1,7 @@
+#pragma once
+
+namespace nds {
+  void seeHeap (void);
+
+  unsigned long getUsedHeap (void);
+}

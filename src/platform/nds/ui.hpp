@@ -15,17 +15,53 @@ namespace nds {
   };
   
   class NdsUi: public BaseUi {
-  public:
-    inline static constexpr unsigned nds_screen_pixels = 256*192;
-    
+  public:    
     bool ProcessEvents (void) override {
+      scanKeys();
+      const u32 held = keysHeld();
+
+      keys[Input::Keys::JOY_DPAD_UP]        = held & KEY_UP;
+      keys[Input::Keys::JOY_DPAD_DOWN]      = held & KEY_DOWN;
+      keys[Input::Keys::JOY_DPAD_LEFT]      = held & KEY_LEFT;
+      keys[Input::Keys::JOY_DPAD_RIGHT]     = held & KEY_RIGHT;
+      keys[Input::Keys::JOY_A]              = held & KEY_A;
+      keys[Input::Keys::JOY_B]              = held & KEY_B;
+      keys[Input::Keys::JOY_X]              = held & KEY_X;
+      keys[Input::Keys::JOY_Y]              = held & KEY_Y;
+      keys[Input::Keys::JOY_SHOULDER_LEFT]  = held & KEY_L;
+      keys[Input::Keys::JOY_SHOULDER_RIGHT] = held & KEY_R;
+      keys[Input::Keys::JOY_START]          = held & KEY_START;
+      keys[Input::Keys::JOY_BACK]           = held & KEY_SELECT;
 
       return true;
     }
 
     void UpdateDisplay (void) override {
       u16* vram = (u16*)VramBanks::A;
-      this->DrawBitmap(vram, *(this->main_surface), 0, 0);
+      const u8* pixels = (const u8*)this->main_surface->pixels();
+      const int pitch = this->main_surface->pitch();
+
+      for (int y = 0; y < 192; ++y) {
+        const u32* top = (const u32*) (pixels + (y + y / 4) * pitch);
+        const u32* bottom = (const u32*) ((const u8*)top + pitch);
+        const int k = y & 3;
+
+        auto column = [&](int x) {
+          if (k == 0) return Mostly(top[x], bottom[x]);
+          if (k == 3) return Mostly(bottom[x], top[x]);
+          return Half(top[x], bottom[x]);
+        };
+
+        for (int x = 0; x < 320; x += 5) {
+          const u32 a = column(x), b = column(x + 1), c = column(x + 2),
+          d = column(x + 3), e = column(x + 4);
+
+          *vram++ = To15(Mostly(a, b));
+          *vram++ = To15(Half(b, c));
+          *vram++ = To15(Half(c, d));
+          *vram++ = To15(Mostly(e, d));
+        }
+      }
     }
 
     void vGetConfig (Game_ConfigVideo &cfg) const override {
@@ -38,47 +74,26 @@ namespace nds {
       cfg.window_width.SetLocked(true);
     }
 
-    NdsUi (long int &x, long int &y, const Game_Config &cfg): BaseUi(cfg) {
-      this->main_surface = Bitmap::Create(x, y);
+    NdsUi (long int &, long int &, const Game_Config &cfg): BaseUi(cfg) {
+      const DynamicFormat format(32, 0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000, PF::NoAlpha);
+      Bitmap::SetFormat(Bitmap::ChooseFormat(format));
+      this->main_surface = Bitmap::Create(320, 240, false);
+      this->back_color = Color(0xFE, 0xE, 0xA, 255);
     }
 
   private:
-
-    void DrawBitmap(u16* vram, const Bitmap& bitmap, int x, int y) {
-      for (int py = 0; py < bitmap.height(); ++py) {
-        for (int px = 0; px < bitmap.width(); ++px) {
-          int dx = x + px;
-          int dy = y + py;
-
-          if (dx < 0 || dx >= 256 || dy < 0 || dy >= 192) continue;
-
-          Color c = bitmap.GetColorAt(px, py);
-
-          if (c.alpha == 0) continue;
-
-          vram[dy * 256 + dx] = RGB15(c.red >> 3, c.green >> 3, c.blue >> 3) | BIT(15);
-        }
-      }
+    /** So this is something like 50% a and 50% b */
+    static constexpr u32 Half (u32 a, u32 b) {
+      return (a & b) + (((a ^ b ) & 0xFEFEFEFE) >> 1);
     }
 
-    void DrawNDSBitmap(u16* vram, const NDSBitmap& bmp, int x, int y) {
-      for (int py = 0; py < bmp.height; py++) {
-        int dy = y + py;
+    /** This is 75% a and 25% b */
+    static constexpr u32 Mostly (u32 a, u32 b) {
+      return Half(a, Half(a, b));
+    }
 
-        if (dy < 0 || dy >= 192) continue;
-
-        for (int px = 0; px < bmp.width; px++) {
-          int dx = x + px;
-
-          if (dx < 0 || dx >= 256) continue;
-
-          u16 color = bmp.pixels[py * bmp.width + px];
-
-          if (!(color & BIT(15))) continue;
-
-          vram[dy * 256 + dx] = color;
-        }
-      }
+    static constexpr u16 To15 (u32 c) {
+      return ((c >> 3) & 0x001F) | ((c >> 6) & 0x03E0) | ((c >> 9) & 0x7C00) | BIT(15);
     }
   };
 }

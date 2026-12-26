@@ -1,5 +1,6 @@
 #include <nds.h>
 #include <fat.h>
+#include <stdio.h>
 
 static void init_nds_graphics (void) {
   vramSetBankA(VRAM_A_LCD);

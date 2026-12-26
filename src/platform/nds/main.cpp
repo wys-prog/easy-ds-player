@@ -1,5 +1,6 @@
 #include <nds.h>
 #include <fat.h>
+#include <filesystem>
 
 #include "player.h"
 
@@ -16,6 +17,8 @@ int main (void) {
     crash ("cannot init libfat!");
   }
   
+  iprintf("pwd: %s\n", std::filesystem::current_path().c_str());
+
   Player::Init({});
   Player::Run();
   
