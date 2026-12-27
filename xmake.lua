@@ -16,6 +16,8 @@ set_version("0.1.0")
 set_languages("c11", "cxx17")
 set_warnings("all")
 
+OPTIMIZATION = '-Os'
+
 PROJECT_C_DEFINES = {"__NDS__", "ARM9", "__ARM9__"}
 
 PROJECT_CXX_DEFINES = {
@@ -34,7 +36,7 @@ PROJECT_CXX_DEFINES = {
 }
 
 PROJECT_C_FLAGS = {
-    "-Oz",
+    OPTIMIZATION,
     "-march=armv5te",
     "-mtune=arm946e-s",
     "-mthumb",
@@ -53,7 +55,7 @@ PROJECT_C_FLAGS = {
 }
 
 PROJECT_CXX_FLAGS = {
-    "-Oz",
+    OPTIMIZATION,
     "-march=armv5te",
     "-mtune=arm946e-s",
     "-mthumb",
@@ -86,7 +88,8 @@ PROJECT_LD_FLAGS = {
     "-Wl,-Map,build/easy-ds-player.map",
     "-Wl,--cref",
 
-    "-flto"
+    "-flto",
+    OPTIMIZATION,
 }
 
 PROJECT_INCLUDE_DIRS = {

@@ -15,7 +15,7 @@ namespace nds {
   };
   
   class NdsUi: public BaseUi {
-  public:    
+  public:
     bool ProcessEvents (void) override {
       scanKeys();
       const u32 held = keysHeld();
@@ -36,8 +36,8 @@ namespace nds {
       return true;
     }
 
-    void UpdateDisplay (void) override {
-      u16* vram = (u16*)VramBanks::A;
+    ITCM_CODE void UpdateDisplay (void) override {
+      volatile u16* vram = (volatile u16*)VramBanks::A;
       const u8* pixels = (const u8*)this->main_surface->pixels();
       const int pitch = this->main_surface->pitch();
 
@@ -83,16 +83,16 @@ namespace nds {
 
   private:
     /** So this is something like 50% a and 50% b */
-    static constexpr u32 Half (u32 a, u32 b) {
+    __attribute__((target("arm"))) static constexpr u32 Half (u32 a, u32 b) {
       return (a & b) + (((a ^ b ) & 0xFEFEFEFE) >> 1);
     }
 
     /** This is 75% a and 25% b */
-    static constexpr u32 Mostly (u32 a, u32 b) {
+    __attribute__((target("arm"))) static constexpr u32 Mostly (u32 a, u32 b) {
       return Half(a, Half(a, b));
     }
 
-    static constexpr u16 To15 (u32 c) {
+    __attribute__((target("arm"))) static constexpr u16 To15 (u32 c) {
       return ((c >> 3) & 0x001F) | ((c >> 6) & 0x03E0) | ((c >> 9) & 0x7C00) | BIT(15);
     }
   };

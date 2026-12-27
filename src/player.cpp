@@ -92,6 +92,7 @@
 
 #ifdef __NDS__
 #include <nds.h>
+#include "platform/nds/playerloop.hpp"
 #define PLACEDBSS DTCM_BSS
 #else
 #define PLACEDBSS
@@ -240,37 +241,6 @@ void Player::Run() {
 #endif
 }
 
-#ifdef __NDS__
-static void _ndsMainLoop (void) {
-	swiWaitForVBlank();
-
-	Instrumentation::FrameScope iframe;
-	Player::UpdateInput();
-
-	if (!DisplayUi->ProcessEvents()) {
-		Scene::PopUntil(Scene::Null);
-		Player::Exit();
-		return;
-	}
-
-	Scene::old_instances.clear();
-	Scene::instance->MainFunction();
-	Graphics::GetMessageOverlay().Update();
-	Input::UpdateSystem();
-
-	Player::Draw();
-
-	Scene::old_instances.clear();
-
-	if (!Transition::instance().IsActive() && Scene::instance->type == Scene::Null) {
-		Player::Exit();
-		return;
-	}
-
-	/** @todo screenshots */
-}
-#endif
-
 void Player::MainLoop() {
 #ifndef __NDS__
 	Instrumentation::FrameScope iframe;
@@ -340,7 +310,7 @@ void Player::MainLoop() {
 		Game_Clock::SleepFor(next - now);
 	}
 #else
-	_ndsMainLoop();
+	nds::_ndsMainLoop();
 #endif
 }
 
