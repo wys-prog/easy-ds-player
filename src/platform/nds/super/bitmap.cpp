@@ -39,9 +39,7 @@
 #include "bitmap_hslrgb.h"
 #include <iostream>
 
-#ifdef __NDS__
 #include "../heap.hpp"
-#endif
 
 namespace {
 	inline uint8_t Mul(int a, int b) {
@@ -669,7 +667,6 @@ void Bitmap::Init(int width, int height, void* pixels, int pitch) {
 		owned.reset(static_cast<uint8_t*>(std::calloc(height, pitch_)));
 		data = owned.get();
 		if (!data) {
-			nds::seeHeap();
 			Output::Error("Couldn't create {}x{} image.", width, height);
 		}
 	}

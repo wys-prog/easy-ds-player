@@ -87,6 +87,7 @@ PROJECT_LD_FLAGS = {
     "-Wl,--print-memory-usage",
     "-Wl,-Map,build/easy-ds-player.map",
     "-Wl,--cref",
+    "-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc",
 
     "-flto",
     OPTIMIZATION,

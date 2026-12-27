@@ -222,8 +222,7 @@ void Player::Init(std::vector<std::string> args) {
 void Player::Run() {
 	Instrumentation::Init("EasyRPG-Player");
 
-	//Scene::Push(std::make_shared<Scene_Logo>());
-	Scene::Push(std::make_shared<Scene_GameBrowser>());
+	Scene::Push(std::make_shared<Scene_Logo>());
 	Graphics::UpdateSceneCallback();
 
 	reset_flag = false;

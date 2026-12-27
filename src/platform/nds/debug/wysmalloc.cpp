@@ -1,0 +1,40 @@
+#include <cstddef>
+#include <cstdio>
+#include <cstdlib>
+#include <nds.h>
+
+extern "C" {
+  void *__real_malloc(size_t size);
+  void *__real_calloc(size_t count, size_t size);
+  void *__real_realloc(void *ptr, size_t size);
+
+  void *__wrap_malloc(size_t size) {
+    void *p = __real_malloc(size);
+
+    if (!p) {
+      iprintf("[MALLOC FAILED] %lu bytes\n", (unsigned long)size);
+    }
+
+    return p;
+  }
+
+  void *__wrap_calloc(size_t count, size_t size) {
+    void *p = __real_calloc(count, size);
+
+    if (!p) {
+      iprintf("[CALLOC FAILED] %lu x %lu = %lu bytes\n", (unsigned long)count, (unsigned long)size, (unsigned long)(count * size));
+    }
+
+    return p;
+  }
+
+  void *__wrap_realloc(void *ptr, size_t size) {
+    void *p = __real_realloc(ptr, size);
+
+    if (!p && size) {
+      iprintf("[REALLOC FAILED] %lu bytes\n", (unsigned long)size);
+    }
+
+    return p;
+  }
+}
