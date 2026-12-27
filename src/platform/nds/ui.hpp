@@ -36,30 +36,35 @@ namespace nds {
       return true;
     }
 
-    ITCM_CODE void UpdateDisplay (void) override {
-      volatile u16* vram = (volatile u16*)VramBanks::A;
+    ITCM_CODE __attribute__((target("arm"))) void UpdateDisplay (void) override {
+      u32* out = (u32*)VramBanks::A;
       const u8* pixels = (const u8*)this->main_surface->pixels();
-      const int pitch = this->main_surface->pitch();
+      const int pitch = this->main_surface->pitch(); // 640 bytes
+
+      u32 line[160]; // one vertically filtered row, 2 pixels per word
 
       for (int y = 0; y < 192; ++y) {
-        const u32* top = (const u32*) (pixels + (y + y / 4) * pitch);
-        const u32* bottom = (const u32*) ((const u8*)top + pitch);
-        const int k = y & 3;
+        const u32* top = (const u32*)(pixels + (y + y / 4) * pitch);
+        const u32* bottom = (const u32*)((const u8*)top + pitch);
 
-        auto column = [&](int x) {
-          if (k == 0) return Mostly(top[x], bottom[x]);
-          if (k == 3) return Mostly(bottom[x], top[x]);
-          return Half(top[x], bottom[x]);
-        };
+        switch (y & 3) {
+          case 0:
+            for (int i = 0; i < 160; ++i) line[i] = Mostly(top[i], bottom[i]);
+            break;
+          case 3:
+            for (int i = 0; i < 160; ++i) line[i] = Mostly(bottom[i], top[i]);
+            break;
+          default:
+            for (int i = 0; i < 160; ++i) line[i] = Half(top[i], bottom[i]);
+        }
 
-        for (int x = 0; x < 320; x += 5) {
-          const u32 a = column(x), b = column(x + 1), c = column(x + 2),
-          d = column(x + 3), e = column(x + 4);
+        // 5 source pixels -> 4 screen pixels
+        const u16* in = (const u16*)line;
+        for (int x = 0; x < 256; x += 4, in += 5) {
+          const u32 a = in[0], b = in[1], c = in[2], d = in[3], e = in[4];
 
-          *vram++ = To15(Mostly(a, b));
-          *vram++ = To15(Half(b, c));
-          *vram++ = To15(Half(c, d));
-          *vram++ = To15(Mostly(e, d));
+          *out++ = Mostly(a, b) | (Half(b, c) << 16);
+          *out++ = Half(c, d) | (Mostly(e, d) << 16);
         }
       }
     }
@@ -67,11 +72,6 @@ namespace nds {
     void vGetConfig (Game_ConfigVideo &cfg) const override {
       cfg.fps_limit.Set(60);
       cfg.fps_limit.SetLocked(true);
-      cfg.fullscreen.SetLocked(true);
-      cfg.window_height.Set(192);
-      cfg.window_width.Set(256);
-      cfg.window_height.SetLocked(true);
-      cfg.window_width.SetLocked(true);
     }
 
     NdsUi (long int &, long int &, const Game_Config &cfg): BaseUi(cfg) {
@@ -82,13 +82,13 @@ namespace nds {
     }
 
   private:
-    /** So this is something like 50% a and 50% b */
-    __attribute__((target("arm"))) static constexpr u32 Half (u32 a, u32 b) {
-      return (a & b) + (((a ^ b ) & 0xFEFEFEFE) >> 1);
+    /** 50% a, 50% b. Works on one or two 15 bit pixels at once */
+    __attribute__((target("arm"), always_inline)) static inline u32 Half (u32 a, u32 b) {
+      return (a & b) + (((a ^ b) & 0x7BDE7BDE) >> 1);
     }
 
-    /** This is 75% a and 25% b */
-    __attribute__((target("arm"))) static constexpr u32 Mostly (u32 a, u32 b) {
+    /** 75% a, 25% b */
+    __attribute__((target("arm"), always_inline)) static inline u32 Mostly (u32 a, u32 b) {
       return Half(a, Half(a, b));
     }
 

@@ -20,10 +20,7 @@
 // Headers
 #include <cstdint>
 #include <string>
-#include <map>
-#include <vector>
 #include <cassert>
-#include <cstdlib>
 #include <memory>
 
 #include "system.h"
@@ -35,15 +32,6 @@
 #include "opacity.h"
 #include "filesystem_stream.h"
 #include "string_view.h"
-
-/** 2D affine matrix: u = xx*x + xy*y + x0, v = yx*x + yy*y + y0 */
-
-using affine_t = float;
-
-struct Affine {
-	affine_t xx = 1, xy = 0, x0 = 0;
-	affine_t yx = 0, yy = 1, y0 = 0;
-};
 
 /**
  * Base Bitmap class.
@@ -114,6 +102,9 @@ public:
 	Bitmap(const uint8_t* data, unsigned bytes, bool transparent, uint32_t flags);
 	Bitmap(Bitmap const& source, Rect const& src_rect, bool transparent);
 	Bitmap(void *pixels, int width, int height, int pitch, const DynamicFormat& format);
+	~Bitmap();
+	Bitmap(const Bitmap&) = delete;
+	Bitmap& operator=(const Bitmap&) = delete;
 
 	/**
 	 * Gets the bitmap width.
@@ -587,15 +578,6 @@ public:
 	void Blit2x(Rect const& dst_rect, Bitmap const& src, Rect const& src_rect);
 
 	/**
-	 * Calculates the bounding rectangle of a transformed rectangle.
-	 *
-	 * @param m transformation matrix.
-	 * @param rect source rectangle.
-	 * @return the bounding rectangle.
-	 */
-	static Rect TransformRectangle(const Affine& m, const Rect& rect);
-
-	/**
 	 * Blits source bitmap with effects.
 	 * Note: rotation and waver are mutually exclusive.
 	 *
@@ -641,60 +623,47 @@ public:
 	ImageOpacity ComputeImageOpacity() const;
 	ImageOpacity ComputeImageOpacity(Rect rect) const;
 
-protected:
-	DynamicFormat format;
+private:
+	/** RGB15: screen and drawable surfaces. Pal8: read-only assets. Mask8: glyph masks. */
+	enum class Store : uint8_t { RGB15, Pal8, Mask8 };
+	/** How a produced row is written to the destination */
+	struct Paint {
+		int alpha;   // 0..32
+		bool copy;   // ignore source transparency
+	};
 
+	uint8_t* data = nullptr;
+	uint16_t* palette = nullptr;
+	int16_t w_ = 0, h_ = 0, pitch_ = 0;
+	uint16_t palette_size = 0;
+	Store store = Store::RGB15;
+	bool owns = false;
+	bool transparent_ = true;
+	bool read_only = false;
 	ImageOpacity image_opacity = ImageOpacity::Alpha_8Bit;
-	TileOpacity tile_opacity;
+	int original_bpp = 0;
+	Rect clip;
 	Color bg_color, sh_color;
+	TileOpacity tile_opacity;
 	FontRef font;
-
 	std::string id;
 
-	/** Bpp of the source image */
-	int original_bpp;
+	void Init(int width, int height, void* pixels, int pitch);
+	void Load(void* rgba, int width, int height, uint32_t flags);
+	void Palettize();
 
-	struct FreeDeleter {
-		void operator()(uint8_t* p) const { std::free(p); }
-	};
-	/** Pixels allocated by the bitmap (empty when wrapping external memory) */
-	std::unique_ptr<uint8_t, FreeDeleter> owned;
-	uint8_t* data = nullptr;
-	int w_ = 0, h_ = 0, pitch_ = 0;
-	Rect clip;
-
-	/** Premultiplied 8 bit color */
-	struct Px { uint8_t r, g, b, a; };
-	struct Source;
-	struct Mask;
-
-	void Init(int width, int height, void* pixels, int pitch = 0);
-	void ConvertImage(int width, int height, void*& pixels, uint32_t flags);
-	static void CheckFormat(const DynamicFormat& format);
-	Px Load(int x, int y) const;
-	void Store(int x, int y, Px p);
-	static Px Blend(BlendMode mode, Px s, Px d);
-	void Composite(BlendMode mode, Source const& src, Mask const& mask,
-		int sx, int sy, int dx, int dy, int w, int h);
-
-	static inline void MultiplyAlpha(uint8_t &r, uint8_t &g, uint8_t &b, const uint8_t &a) {
-		r = (uint8_t)((int)r * a / 0xFF);
-		g = (uint8_t)((int)g * a / 0xFF);
-		b = (uint8_t)((int)b * a / 0xFF);
-	}
-	static inline void DivideAlpha(uint8_t &r, uint8_t &g, uint8_t &b, const uint8_t &a) {
-		if (a == 0)
-			r = g = b = 0;
-		else {
-			r = (uint8_t)((int)r * 0xFF / a);
-			g = (uint8_t)((int)g * 0xFF / a);
-			b = (uint8_t)((int)b * 0xFF / a);
-		}
-	}
-
-	/** Resolves BlendMode::Default depending on the opacity of this bitmap */
-	BlendMode GetOperator(bool has_mask = false, BlendMode blend_mode = BlendMode::Default) const;
-	bool read_only = false;
+	uint16_t Read(int x, int y) const;
+	/** Row of pixels starting at (x, y); uses buf when the storage is not 15 bit */
+	const uint16_t* Row(int x, int y, int n, uint16_t* buf) const;
+	void Emit(int x, int y, const uint16_t* row, int n, Paint paint);
+	Paint PaintFor(Bitmap const& src, int alpha, BlendMode mode) const;
+	bool ClipCopy(int& x, int& y, Rect& r, Bitmap const& src) const;
+	void Affine(Rect dst, Bitmap const& src, Rect const& src_rect,
+		int u, int v, int dudx, int dvdx, int dudy, int dvdy,
+		Opacity const& opacity, BlendMode mode);
+	/** Draws src through 3 per-channel tables, with optional saturation (256 = unchanged) */
+	void Recolor(int x, int y, Bitmap const& src, Rect const& src_rect,
+		const uint8_t (&lut)[3][32], int sat, int alpha);
 };
 
 struct ImageOut {
@@ -733,7 +702,7 @@ inline Rect Bitmap::GetRect() const {
 }
 
 inline bool Bitmap::GetTransparent() const {
-	return format.alpha_type != PF::NoAlpha;
+	return transparent_;
 }
 
 inline std::string_view Bitmap::GetId() const {
