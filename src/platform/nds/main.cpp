@@ -14,12 +14,10 @@ bool init_nds_subsystem (void) ITCM_CODE;
 
 int main (void) {
   if (! init_nds_subsystem()) {
-    crash ("cannot init libfat!");
+    crash ("cannot init nds!");
   }
-  
-  iprintf("pwd: %s\n", std::filesystem::current_path().c_str());
 
-  Player::Init({});
+  Player::Init({"--project-path", "fat:/data/easyrpg-player"});
   Player::Run();
   
   return Player::exit_code;

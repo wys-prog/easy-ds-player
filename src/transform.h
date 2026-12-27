@@ -23,6 +23,8 @@
 
 #ifdef __NDS__
 
+#include <nds.h>
+
 using transform_t = float;
 
 struct Transform {
@@ -31,6 +33,7 @@ struct Transform {
 	transform_t a = 1, b = 0, tx = 0;
 	transform_t c = 0, d = 1, ty = 0;
 
+	__attribute__((target("arm"))) ITCM_CODE 
 	static Transform Scale(transform_t sx, transform_t sy) {
 		Transform t;
 		t.a = sx;
@@ -38,6 +41,7 @@ struct Transform {
 		return t;
 	}
 
+	__attribute__((target("arm"))) ITCM_CODE 
 	static Transform Translation(transform_t x, transform_t y) {
 		Transform t;
 		t.tx = x;
@@ -45,6 +49,7 @@ struct Transform {
 		return t;
 	}
 
+	__attribute__((target("arm"))) ITCM_CODE 
 	static Transform Rotation(transform_t angle) {
 		Transform t;
 		t.a = std::cos(angle);
@@ -55,6 +60,7 @@ struct Transform {
 	}
 
 	/** this = this * o, so o is applied to a point first */
+	__attribute__((target("arm"))) ITCM_CODE 
 	Transform& operator*=(const Transform& o) {
 		Transform r;
 		r.a = a * o.a + b * o.c;
@@ -66,11 +72,13 @@ struct Transform {
 		return *this = r;
 	}
 
+	__attribute__((target("arm"))) ITCM_CODE 
 	void Apply(transform_t x, transform_t y, double& out_x, double& out_y) const {
 		out_x = a * x + b * y + tx;
 		out_y = c * x + d * y + ty;
 	}
 
+	__attribute__((target("arm"))) ITCM_CODE 
 	Transform Inverse() const {
 		Transform r;
 		const transform_t det = a * d - b * c;
