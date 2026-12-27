@@ -17,7 +17,7 @@ int main (void) {
     crash ("cannot init nds!");
   }
 
-  Player::Init({"--project-path", "fat:/data/easyrpg-player"});
+  Player::Init({"--project-path", "fat:/Yule Nikki/"});
   Player::Run();
   
   return Player::exit_code;
