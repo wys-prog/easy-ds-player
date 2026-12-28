@@ -224,7 +224,7 @@ void Window_Keyboard::SetMode(Window_Keyboard::Mode nmode, Window_Keyboard::Mode
 }
 
 std::string const& Window_Keyboard::GetKey(int row, int col) const {
-	std::string const& str = layouts[mode].items[row][col];
+	std::string str = layouts[mode].items[row][col];
 	if (str == NEXT_PAGE) {
 		return layouts[next_mode].key_text;
 	}

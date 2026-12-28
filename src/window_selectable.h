@@ -23,6 +23,8 @@
 #include "window_base.h"
 #include "window_help.h"
 
+#include "types.hpp"
+
 /**
  * Window Selectable class.
  */
@@ -111,7 +113,7 @@ protected:
 
 	bool endless_scrolling = true;
 
-	int menu_item_height = 16;
+	position menu_item_height = 16;
 
 	int scroll_dir = 0;
 	int scroll_progress = 0;

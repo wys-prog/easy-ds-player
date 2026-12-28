@@ -25,6 +25,8 @@
 #include "rect.h"
 #include "tone.h"
 
+#include "types.hpp"
+
 /**
  * Sprite class.
  */
@@ -128,23 +130,23 @@ private:
 	BitmapRef bitmap;
 
 	Rect src_rect;
-	int x = 0;
-	int y = 0;
-	int ox = 0;
-	int oy = 0;
+	position x = 0;
+	position y = 0;
+	position ox = 0;
+	position oy = 0;
 
 	Rect src_rect_effect;
 	int opacity_top_effect = 255;
 	int opacity_bottom_effect = 128;
 	int bush_effect = 0;
 	Tone tone_effect;
-	double zoom_x_effect = 1.0;
-	double zoom_y_effect = 1.0;
-	double angle_effect = 0.0;
+	floating zoom_x_effect = 1.0;
+	floating zoom_y_effect = 1.0;
+	floating angle_effect = 0.0;
 	int blend_type_effect = 0;
 	Color blend_color_effect;
 	int waver_effect_depth = 0;
-	double waver_effect_phase = 0.0;
+	floating waver_effect_phase = 0.0;
 	Color flash_effect;
 
 	/** Sprite was painted on and requires an update */

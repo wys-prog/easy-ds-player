@@ -11,14 +11,14 @@
 -- desktop host. This script discovers existing headers and static archives;
 -- it does not magically cross-compile desktop versions of dependencies.
 
-set_project("nds-homebrew")
-set_version("0.1.0")
+set_project("easy-ds-player")
+set_version("0.8.2")
 set_languages("c11", "cxx17")
 set_warnings("all")
 
 OPTIMIZATION = '-Os'
 
-PROJECT_C_DEFINES = {"__NDS__", "ARM9", "__ARM9__"}
+PROJECT_C_DEFINES = {"__NDS__", "ARM9", "__ARM9__", "NDEBUG"}
 
 PROJECT_CXX_DEFINES = {
     "PLAYER_UI=nds::NdsUi",
@@ -87,6 +87,8 @@ PROJECT_LD_FLAGS = {
     "-Wl,--print-memory-usage",
     "-Wl,-Map,build/easy-ds-player.map",
     "-Wl,--cref",
+    "-fno-rtti",
+    "-fno-exceptions",
     "-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc",
 
     "-flto",

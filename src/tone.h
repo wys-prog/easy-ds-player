@@ -22,6 +22,8 @@
 #include <ostream>
 #include <algorithm>
 
+#include "types.hpp"
+
 /**
  * Tone class.
  */
@@ -43,16 +45,16 @@ public:
 	constexpr Tone(int red, int green, int blue, int gray);
 
 	/** Red component. */
-	int red = 128;
+	tonedtyp  red = 128;
 
 	/** Green component. */
-	int green = 128;
+	tonedtyp green = 128;
 
 	/** Blue component. */
-	int blue = 128;
+	tonedtyp blue = 128;
 
 	/** Gray component. */
-	int gray = 128;
+	tonedtyp gray = 128;
 };
 
 inline Tone Blend(const Tone& l, const Tone& r) {

@@ -104,14 +104,15 @@
 #endif
 #include "scene_gamebrowser.h"
 
+#include "types.hpp"
 using namespace std::chrono_literals;
 
 namespace Player {
-	int screen_width = SCREEN_TARGET_WIDTH;
-	int screen_height = SCREEN_TARGET_HEIGHT;
-	int menu_offset_x = (screen_width - MENU_WIDTH) / 2;
-	int menu_offset_y = (screen_height - MENU_HEIGHT) / 2;
-	int message_box_offset_x = (screen_width - MENU_WIDTH) / 2;
+	position screen_width = SCREEN_TARGET_WIDTH;
+	position screen_height = SCREEN_TARGET_HEIGHT;
+	position menu_offset_x = (screen_width - MENU_WIDTH) / 2;
+	position menu_offset_y = (screen_height - MENU_HEIGHT) / 2;
+	position message_box_offset_x = (screen_width - MENU_WIDTH) / 2;
 	bool has_custom_resolution = false;
 	int exit_code = EXIT_SUCCESS;
 	bool exit_flag = false;
@@ -119,8 +120,8 @@ namespace Player {
 	bool debug_flag;
 	bool hide_title_flag;
 	int load_game_id;
-	int party_x_position;
-	int party_y_position;
+	position party_x_position;
+	position party_y_position;
 	std::vector<int> party_members;
 	int start_map_id;
 	bool no_rtp_flag;
@@ -729,9 +730,11 @@ Game_Config Player::ParseCommandLine() {
 
 void Player::CreateGameObjects() {
 	// Parse game specific settings
-	CmdlineParser cp(arguments);
-	game_config = Game_ConfigGame();
-	game_config.Initialize(cp);
+	{
+		CmdlineParser cp(arguments);
+		game_config = Game_ConfigGame();
+		game_config.Initialize(cp);
+	}
 
 	// Reinit MIDI
 	MidiDecoder::Reset();
@@ -981,9 +984,9 @@ void Player::RestoreBaseResolution() {
 void Player::ResetGameObjects() {
 	// The init order is important
 	ManiacPatch::GlobalSave::Save(true);
-
+	
 	Main_Data::Cleanup();
-
+	
 	Main_Data::game_constants = std::make_unique<Game_Constants>();
 
 	Main_Data::game_switches = std::make_unique<Game_Switches>();
@@ -1481,6 +1484,7 @@ std::string Player::GetFullVersionString() {
 }
 
 void Player::PrintUsage() {
+#ifndef __NDS__
 	std::cout <<
 R"(EasyRPG Player - An open source interpreter for RPG Maker 2000/2003 games.
 
@@ -1661,6 +1665,7 @@ when the startup directory does not contain a valid game (and the game browser
 loads)
 
 Alex, EV0001 and the EasyRPG authors wish you a lot of fun!)" << std::endl;
+#endif
 }
 
 bool Player::IsCP932() {

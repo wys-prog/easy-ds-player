@@ -55,7 +55,7 @@ private:
 	int frame_counter;
 	std::vector<std::vector<uint8_t>> logos;
 	unsigned current_logo_index = 0;
-	bool skip_logos = false;
+	bool skip_logos = true;
 	bool detected_game = false;
 
 	void OnIndexReady(FileRequestResult* result);

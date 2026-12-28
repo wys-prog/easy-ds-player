@@ -1,0 +1,2 @@
+vmmap[88016]: vmmap cannot examine process 87171 (with name like '87171') because it no longer appears to be running.
+vmmap[88016]: [fatal] mach port for process 0 not valid

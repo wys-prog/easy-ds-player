@@ -106,12 +106,12 @@ void Scene_Logo::vUpdate() {
 			if (Player::load_game_id > 0) {
 				auto save = FileFinder::Save();
 
-				std::stringstream ss;
-				ss << "Save" << (Player::load_game_id <= 9 ? "0" : "") << Player::load_game_id << ".lsd";
+				std::string ss;
+				ss += "Save" + std::string(Player::load_game_id <= 9 ? "0" : "") + std::to_string(Player::load_game_id) + ".lsd";
 
-				Output::Debug("Loading Save {}", ss.str());
+				Output::Debug("Loading Save {}", ss);
 
-				std::string save_name = save.FindFile(ss.str());
+				std::string save_name = save.FindFile(ss);
 				Player::LoadSavegame(save_name, Player::load_game_id);
 			}
 		}
@@ -161,6 +161,7 @@ BitmapRef Scene_Logo::LoadLogo() {
 	std::tm* tm = std::localtime(&t);
 
 	if (current_logo_index == 0) {
+#ifndef __NDS__
 		// Load the built-in logo
 		if (Rand::ChanceOf(1, 32) || (tm->tm_mday == 1 && tm->tm_mon == 3)) {
 			current_logo = Bitmap::Create(easyrpg_logo2, sizeof(easyrpg_logo2), false);
@@ -168,6 +169,9 @@ BitmapRef Scene_Logo::LoadLogo() {
 		else {
 			current_logo = Bitmap::Create(easyrpg_logo, sizeof(easyrpg_logo), false);
 		}
+#else
+		current_logo = Bitmap::Create(easyrpg_logo, sizeof(easyrpg_logo), false);
+#endif
 	} else {
 		// Load external logos
 		const auto& logo_bytes = logos[current_logo_index - 1];

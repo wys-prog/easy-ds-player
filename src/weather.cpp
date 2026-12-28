@@ -84,8 +84,8 @@ static constexpr Rect MakeMaxBitmapRect(std::initializer_list<Rect> list) {
 	int max_w = 0;
 	int max_h = 0;
 	for (auto& rect: list) {
-		max_w = std::max(rect.width, max_w);
-		max_h = std::max(rect.height, max_h);
+		max_w = std::max((int)rect.width, max_w);
+		max_h = std::max((int)rect.height, max_h);
 	}
 	return Rect{ 0, 0, max_w, max_h };
 }

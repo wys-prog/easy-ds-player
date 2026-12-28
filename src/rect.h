@@ -21,6 +21,8 @@
 #include <tuple>
 #include <ostream>
 
+#include "types.hpp"
+
 /**
  * Rect.
  */
@@ -90,16 +92,16 @@ public:
 	Rect GetSubRect(Rect rect) const;
 
 	/** X coordinate. */
-	int x = 0;
+	short x = 0;
 
 	/** Y coordinate. */
-	int y = 0;
+	short y = 0;
 
 	/** Width. */
-	int width = 0;
+	short width = 0;
 
 	/** Height. */
-	int height = 0;
+	short height = 0;
 
 	/**
 	 * Adjusts a source/destination pair of rectangles.

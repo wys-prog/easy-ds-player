@@ -138,8 +138,8 @@ void Window::Draw(Bitmap& dst) {
 			Rect src_rect(
 				-min(cursor_rect.x + border_x, 0),
 				-min(cursor_rect.y + border_y, 0),
-				min(cursor_rect.width, width - cursor_rect.x + border_x),
-				min(cursor_rect.height, height - cursor_rect.y + border_y)
+				min((int)cursor_rect.width, width - cursor_rect.x + border_x),
+				min((int)cursor_rect.height, height - cursor_rect.y + border_y)
 			);
 
 			if (cursor_frame <= 10)

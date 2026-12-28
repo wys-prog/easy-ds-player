@@ -73,7 +73,7 @@ public:
 		Rect r = Text::GetSize(*Font::Default(), line);
 
 		BitmapRef old_bitmap = bitmap;
-		bitmap = Bitmap::Create(std::max(old_bitmap->GetWidth(), r.width), old_bitmap->GetHeight() + r.height + 2, true);
+		bitmap = Bitmap::Create(std::max(old_bitmap->GetWidth(), (int)r.width), old_bitmap->GetHeight() + r.height + 2, true);
 		bitmap->Blit(0, 0, *old_bitmap, old_bitmap->GetRect(), Opacity::Opaque());
 		bitmap->TextDraw(0, old_bitmap->GetHeight(), color, line);
 
@@ -157,29 +157,28 @@ public:
 	}
 
 	std::vector<uint8_t> Save(const std::string& id) {
-		std::stringstream ss;
-		ss << x << "," << y << ",";
+		std::string ss;
+		ss += std::to_string(x) + "," + std::to_string(y) + ",";
 		for (int i = 0; i < static_cast<int>(texts.size()); ++i) {
 			std::string t = texts[i];
 			// Replace , with a sentinel 0x01 to not mess up the tokenizer
 			std::replace(t.begin(), t.end(), ',', '\1');
-			ss << t;
+			ss += t;
 			if (i < static_cast<int>(texts.size()) - 1) {
-				ss << "\n";
+				ss += "\n";
 			}
 
 		}
-		ss << "," << color << "," << id;
+		ss += "," + std::to_string(color) + "," + id;
 
-		ss << "," << 255 << "," << (fixed ? "1" : "0") << "," << pic_id;
+		ss += "," + std::to_string(255) + "," + (fixed ? "1" : "0") + "," + std::to_string(pic_id);
 
 		std::vector<uint8_t> data;
 
-		std::string s = ss.str();
-		size_t slen = s.size();
+		size_t slen = ss.size();
 
 		data.resize(slen);
-		data.insert(data.end(), s.begin(), s.end());
+		data.insert(data.end(), ss.begin(), ss.end());
 
 		return data;
 	}
@@ -283,7 +282,7 @@ private:
 			t = ParseText(t);
 
 			Rect r = Text::GetSize(*font, t);
-			width = std::max(width, r.width);
+			width = std::max(width, (int)r.width);
 			height += r.height + 2;
 		}
 
@@ -548,7 +547,6 @@ void DynRpg::TextPlugin::Load(const std::vector<uint8_t>& in_buffer) {
 
 std::vector<uint8_t> DynRpg::TextPlugin::Save() {
 	std::vector<uint8_t> save_data;
-	std::stringstream ss;
 
 	for (auto& g : graphics) {
 		std::vector<uint8_t> res = g.second->Save(g.first);

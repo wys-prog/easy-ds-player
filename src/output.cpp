@@ -41,6 +41,12 @@
 #include "font.h"
 #include "baseui.h"
 
+#ifdef __NDS__
+#include "platform/nds/heap.hpp"
+
+extern "C" void crash (const char*);
+#endif
+
 // fmt 7 has renamed the namespace
 #if FMT_VERSION < 70000
 #  define FMT_COLOR_TYPE fmt::internal::color_type
@@ -169,6 +175,9 @@ static void WriteLog(LogLevel lvl, std::string const& msg, Color const& c = Colo
 static void HandleErrorOutput(const std::string& err) {
 	// Drawing directly on the screen because message_overlay is not visible
 	// when faded out
+#ifdef __NDS__
+	nds::seeHeap();
+#endif
 	BitmapRef surface = DisplayUi->GetDisplaySurface();
 	surface->FillRect(surface->GetRect(), Color(255, 0, 0, 128));
 
@@ -316,8 +325,8 @@ void Output::InfoStr(std::string const& msg) {
 }
 
 void Output::DebugStr(std::string const& msg) {
-	if (log_level < LogLevel::Debug) {
-		return;
-	}
-	WriteLog(LogLevel::Debug, msg, Color(128, 128, 128, 255));
+	// if (log_level < LogLevel::Debug) {
+	// 	return;
+	// }
+	// WriteLog(LogLevel::Debug, msg, Color(128, 128, 128, 255));
 }

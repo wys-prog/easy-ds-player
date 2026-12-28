@@ -30,6 +30,8 @@
 #include <cstdint>
 #include <optional>
 
+#include "types.hpp"
+
 /**
  * Player namespace.
  */
@@ -343,28 +345,28 @@ namespace Player {
 	extern bool hide_title_flag;
 
 	/** The width of the screen */
-	extern int screen_width;
+	extern position screen_width;
 
 	/** The height of the screen */
-	extern int screen_height;
+	extern position screen_height;
 
 	/** The X offset used to center UI in custom resolutions */
-	extern int menu_offset_x;
+	extern position menu_offset_x;
 
 	/** The Y offset used to center UI in custom resolutions */
-	extern int menu_offset_y;
+	extern position menu_offset_y;
 
 	/** The X offset used to center the MessageBox in custom resolutions */
-	extern int message_box_offset_x;
+	extern position message_box_offset_x;
 
 	/** Whether the game uses a custom WinW/WinH resolution */
 	extern bool has_custom_resolution;
 
 	/** Overwrite party x position */
-	extern int party_x_position;
+	extern position party_x_position;
 
 	/** Overwrite party y position */
-	extern int party_y_position;
+	extern position party_y_position;
 
 	/** Overwrite starting party members */
 	extern std::vector<int> party_members;

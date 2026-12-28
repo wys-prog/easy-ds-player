@@ -32,9 +32,10 @@
 #include "audio.h"
 #include "output.h"
 
+#include "platform/nds/heap.hpp"
+
 Scene_GameBrowser::Scene_GameBrowser() {
 	type = Scene::GameBrowser;
-	iprintf("game bwowzew\n");
 }
 
 void Scene_GameBrowser::Start() {
@@ -110,7 +111,6 @@ void Scene_GameBrowser::CreateWindows() {
 
 	help_window = std::make_unique<Window_Help>(0, 0, Player::screen_width, 32);
 	help_window->SetText("EasyRPG Player - RPG Maker 2000/2003 interpreter");
-
 	load_window = std::make_unique<Window_Help>(Player::screen_width / 4, Player::screen_height / 2 - 16, Player::screen_width / 2, 32);
 	load_window->SetText("Loading...");
 	load_window->SetVisible(false);

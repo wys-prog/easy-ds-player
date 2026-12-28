@@ -23,6 +23,10 @@
 #include <string>
 #include <memory>
 
+#if defined(__NDS__)
+#	 include "platform/nds/redirect.hpp"
+#endif
+
 /**
  * Main lcf::Data namespace.
  */
@@ -46,6 +50,14 @@ class Game_Constants;
 class FileFinder_RTP;
 
 namespace Main_Data {
+	template <typename T>
+	using unique_ptr =
+	#ifdef __NDS__
+	dtcm_unique_ptr<T>;
+	#else
+	std::unique_ptr<T>;
+	#endif
+
 	// Dynamic Game lcf::Data
 	extern std::unique_ptr<Game_Constants> game_constants;
 	extern std::unique_ptr<Game_System> game_system;

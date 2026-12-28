@@ -24,6 +24,8 @@
 #include "drawable.h"
 #include "rect.h"
 
+#include "types.hpp"
+
 /**
  * Window class.
  */
@@ -115,14 +117,14 @@ protected:
 	bool left_arrow = false;
 	bool right_arrow = false;
 	bool animate_arrows = false;
-	int x = 0;
-	int y = 0;
-	int width = 0;
-	int height = 0;
-	int ox = 0;
-	int oy = 0;
-	int border_x = 8;
-	int border_y = 8;
+	position x = 0;
+	position y = 0;
+	position width = 0;
+	position height = 0;
+	position ox = 0;
+	position oy = 0;
+	position border_x = 8;
+	position border_y = 8;
 	int opacity = 255;
 	int frame_opacity = 255;
 	int back_opacity = 255;
@@ -147,8 +149,8 @@ private:
 	int cursor_frame = 0;
 	int arrow_animation_frame = 0;
 	int animation_frames = 0;
-	double animation_count = 0.0;
-	double animation_increment = 0.0;
+	floating animation_count = 0.0;
+	floating animation_increment = 0.0;
 };
 
 inline bool Window::IsOpening() const {

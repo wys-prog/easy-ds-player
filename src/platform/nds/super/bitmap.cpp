@@ -224,13 +224,13 @@ bool Bitmap::ClipCopy(int& x, int& y, Rect& r, Bitmap const& src) const {
 	// against the source
 	if (r.x < 0) { x -= r.x; r.width += r.x; r.x = 0; }
 	if (r.y < 0) { y -= r.y; r.height += r.y; r.y = 0; }
-	r.width = std::min(r.width, src.w_ - r.x);
-	r.height = std::min(r.height, src.h_ - r.y);
+	r.width = std::min((int)r.width, src.w_ - r.x);
+	r.height = std::min((int)r.height, src.h_ - r.y);
 	// against the destination
 	if (x < clip.x) { const int d = clip.x - x; r.x += d; r.width -= d; x = clip.x; }
 	if (y < clip.y) { const int d = clip.y - y; r.y += d; r.height -= d; y = clip.y; }
-	r.width = std::min(r.width, clip.x + clip.width - x);
-	r.height = std::min(r.height, clip.y + clip.height - y);
+	r.width = std::min((int)r.width, clip.x + clip.width - x);
+	r.height = std::min((int)r.height, clip.y + clip.height - y);
 	return r.width > 0 && r.height > 0;
 }
 
@@ -535,8 +535,8 @@ void Bitmap::Affine(Rect dst, Bitmap const& src, Rect const& src_rect,
 
 	// Valid source window, relative to src_rect
 	const int left = std::max(0, -src_rect.x), top = std::max(0, -src_rect.y);
-	const unsigned sw = std::max(0, std::min(src_rect.width, src.w_ - src_rect.x) - left);
-	const unsigned sh = std::max(0, std::min(src_rect.height, src.h_ - src_rect.y) - top);
+	const unsigned sw = std::max(0, std::min((int)src_rect.width, src.w_ - src_rect.x) - left);
+	const unsigned sh = std::max(0, std::min((int)src_rect.height, src.h_ - src_rect.y) - top);
 
 	Paint paint = PaintFor(src, Blit::kAlphaMax, mode);
 	// Pixels outside of the source must stay untouched
@@ -685,7 +685,7 @@ void Bitmap::FillRect(Rect const& dst_rect, const Color &color) {
 	if (r.width <= 0 || r.height <= 0) return;
 
 	uint16_t buf[kChunk];
-	Blit::Fill(buf, Pack(color), std::min(kChunk, r.width));
+	Blit::Fill(buf, Pack(color), std::min(kChunk, (int)r.width));
 	for (int y = r.y; y < r.y + r.height; ++y) {
 		for (int x = 0; x < r.width; x += kChunk) {
 			Emit(r.x + x, y, buf, std::min(kChunk, r.width - x), { alpha, true });
@@ -870,7 +870,7 @@ void Bitmap::MaskedBlit(Rect const& dst_rect, Bitmap const& mask, int mx, int my
 		const int v = r.y + j + oy;
 		if (v < 0 || v >= src.h_) continue;
 		const int first = std::max(0, -(r.x + ox));
-		const int end = std::min(r.width, src.w_ - (r.x + ox));
+		const int end = std::min((int)r.width, src.w_ - (r.x + ox));
 		for (int i = first; i < end; i += kChunk) {
 			const int n = std::min(kChunk, end - i);
 			const uint16_t* m = mask.Row(r.x + i, r.y + j, n, mtmp);

@@ -3,6 +3,8 @@
 #include <cstdlib>
 #include <nds.h>
 
+#include "../heap.hpp"
+
 extern "C" {
   void *__real_malloc(size_t size);
   void *__real_calloc(size_t count, size_t size);
@@ -22,7 +24,7 @@ extern "C" {
     void *p = __real_calloc(count, size);
 
     if (!p) {
-      iprintf("[CALLOC FAILED] %lu x %lu = %lu bytes\n", (unsigned long)count, (unsigned long)size, (unsigned long)(count * size));
+      iprintf("[CALLOC FAILED] %lu x %lu = %lu/%lu bytes \n", (unsigned long)count, (unsigned long)size, (unsigned long)(count * size), nds::getAvailableHeap());
     }
 
     return p;

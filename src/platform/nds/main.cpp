@@ -1,7 +1,11 @@
 #include <nds.h>
 #include <fat.h>
+#include <atomic>
+#include <chrono>
+#include <thread>
 #include <filesystem>
 
+#include "heap.hpp"
 #include "player.h"
 
 /**
@@ -10,16 +14,32 @@
  */
 extern "C" void crash (const char*) ITCM_CODE;
 
+void nds_terminate_it (void);
+
 bool init_nds_subsystem (void) ITCM_CODE;
+
+void pthrun (void) {
+  while (1) {
+    iprintf("memory : %luKB (%luKB)/%luKB\r", 
+      nds::getUsedHeap() >> 10, 
+      nds::getAvailableHeap() >> 10, 
+      nds::getTotalHeap() >> 10);
+    std::this_thread::sleep_for(std::chrono::microseconds(100));
+  }
+}
 
 int main (void) {
   if (! init_nds_subsystem()) {
     crash ("cannot init nds!");
   }
-
-  Player::Init({"--project-path", "fat:/Yule Nikki/"});
-  Player::Run();
   
+  std::thread thmem{pthrun};
+  std::set_terminate(nds_terminate_it);
+  Player::Init({});
+  Player::Run();
+
+  thmem.join();
+
   return Player::exit_code;
 }
 
@@ -32,4 +52,9 @@ extern "C" void crash (const char* msg) {
     if (keysDown() & KEY_A)  exit (1);
     swiWaitForVBlank();
   }
+}
+
+void nds_terminate_it (void) {
+  nds::seeHeap();
+  crash ("terminate() called!");
 }

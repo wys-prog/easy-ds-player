@@ -21,6 +21,8 @@
 #include <cstdint>
 #include <memory>
 
+#include "types.hpp"
+
 class Bitmap;
 class Drawable;
 
@@ -116,8 +118,8 @@ public:
 private:
 	Z_t _z = 0;
 	Flags _flags = Flags::Default;
-	int render_ox = 0;
-	int render_oy = 0;
+	position render_ox = 0;
+	position render_oy = 0;
 };
 
 inline Drawable::Flags operator|(Drawable::Flags l, Drawable::Flags r) {

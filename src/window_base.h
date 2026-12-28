@@ -88,10 +88,10 @@ protected:
 
 	std::vector<FileRequestBinding> face_request_ids;
 
-	int current_frame = 0;
-	int total_frames = 0;
-	std::array<int, 2> old_position;
-	std::array<int, 2> new_position;
+	unsigned current_frame = 0;
+	unsigned total_frames = 0;
+	std::array<position, 2> old_position;
+	std::array<position, 2> new_position;
 
 };
 

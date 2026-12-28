@@ -81,7 +81,7 @@ void Main_Data::Init() {
 		project_path =
 			getenv("RPG_TEST_GAME_PATH") ? getenv("RPG_TEST_GAME_PATH") :
 			getenv("RPG_GAME_PATH") ? getenv("RPG_GAME_PATH") :
-			"";
+			"";//"fat:/data/Yume Nikki";
 
 		if (project_path.empty()) {
 			// Set to current directory
