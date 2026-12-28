@@ -7,6 +7,9 @@
 #include <array>
 #include "bitmapfont_glyph.h"
 
+#ifdef __NDS__
+constexpr const std::array<BitmapFontGlyph,1> BITMAPFONT_BAEKMUK = {{}};
+#else
 constexpr const std::array<BitmapFontGlyph,3640> BITMAPFONT_BAEKMUK = {{
   { 161, true, { 64, 64, 0, 64, 64, 64, 64, 64, 64, 64, 0, 0 } },
   { 164, true, { 1026, 612, 408, 264, 516, 516, 264, 408, 612, 1026, 0, 0 } },
@@ -3649,5 +3652,5 @@ constexpr const std::array<BitmapFontGlyph,3640> BITMAPFONT_BAEKMUK = {{
   { 65506, true, { 2044, 1024, 1024, 1024, 0, 0, 0, 0, 0, 0, 0, 0 } },
   { 65510, true, { 1092, 1092, 1092, 4094, 680, 680, 272, 272, 272, 0, 0, 0 } },
 }};
-
+#endif
 #endif

@@ -7,6 +7,9 @@
 #include <array>
 #include "bitmapfont_glyph.h"
 
+#ifdef __NDS__
+constexpr const std::array<BitmapFontGlyph,1> BITMAPFONT_RMG2000 = {{}};
+#else
 constexpr const std::array<BitmapFontGlyph,470> BITMAPFONT_RMG2000 = {{
   { 1, false, { 0, 4, 4, 14, 14, 31, 31, 14, 14, 4, 4, 0 } },
   { 2, false, { 42, 21, 42, 21, 42, 21, 42, 21, 42, 21, 42, 21 } },
@@ -479,5 +482,5 @@ constexpr const std::array<BitmapFontGlyph,470> BITMAPFONT_RMG2000 = {{
   { 1279, false, { 0, 0, 0, 0, 17, 10, 31, 4, 10, 17, 0, 0 } },
   { 8230, false, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 0, 0 } },
 }};
-
+#endif
 #endif

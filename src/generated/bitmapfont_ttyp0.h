@@ -2908,5 +2908,4 @@ constexpr const std::array<BitmapFontGlyph,2899> BITMAPFONT_TTYP0 = {{
   { 64262, false, { 0, 16, 16, 60, 18, 18, 20, 20, 50, 0, 0, 0 } },
   { 65533, false, { 0, 28, 54, 54, 48, 24, 8, 0, 8, 28, 8, 0 } },
 }};
-
 #endif

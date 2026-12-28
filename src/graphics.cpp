@@ -110,7 +110,9 @@ void Graphics::Draw(Bitmap& dst) {
 	auto min_z = std::numeric_limits<Drawable::Z_t>::min();
 	auto max_z = std::numeric_limits<Drawable::Z_t>::max();
 	if (transition.IsActive()) {
+#ifndef __NDS__
 		min_z = transition.GetZ();
+#endif
 	} else if (transition.IsErasedNotActive()) {
 		min_z = transition.GetZ() + 1;
 		dst.Clear();

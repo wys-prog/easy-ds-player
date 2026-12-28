@@ -39,6 +39,7 @@ const char* const Window_Keyboard::DONE_ZH_TW = "<確定>";
  */
 
 Keyboard_Layout Window_Keyboard::layouts[Window_Keyboard::MODE_END] = {
+#ifndef __NDS__
 	{
 		"<かな>",
 		{ // Hiragana
@@ -166,6 +167,7 @@ Keyboard_Layout Window_Keyboard::layouts[Window_Keyboard::MODE_END] = {
 			{"ʼ",  "",  "",  "",  "",  "", NEXT_PAGE, "", DONE}
 		}
 	},
+#endif
 	{
 		"<Abcd>",
 		{ // Letter

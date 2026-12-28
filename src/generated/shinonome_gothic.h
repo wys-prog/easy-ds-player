@@ -7,6 +7,9 @@
 #include <array>
 #include "bitmapfont_glyph.h"
 
+#ifdef __NDS__
+constexpr const std::array<BitmapFontGlyph,1> SHINONOME_GOTHIC = {{}};
+#else
 constexpr const std::array<BitmapFontGlyph,7509> SHINONOME_GOTHIC = {{
   { 0, false, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
   { 1, false, { 0, 4, 4, 14, 14, 31, 31, 14, 14, 4, 4, 0 } },
@@ -7518,5 +7521,5 @@ constexpr const std::array<BitmapFontGlyph,7509> SHINONOME_GOTHIC = {{
   { 65507, true, { 4095, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
   { 65509, true, { 0, 910, 260, 136, 508, 80, 508, 32, 32, 32, 112, 0 } },
 }};
-
+#endif
 #endif

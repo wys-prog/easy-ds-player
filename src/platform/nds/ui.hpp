@@ -4,6 +4,7 @@
 #include "baseui.h"
 #include "super/bitmap.hpp"
 #include "ndsbm.hpp"
+#include "output.h"
 
 namespace nds {
   
@@ -79,6 +80,11 @@ namespace nds {
       Bitmap::SetFormat(Bitmap::ChooseFormat(format));
       this->main_surface = Bitmap::Create(320, 240, false);
       this->back_color = Color(0xFE, 0xE, 0xA, 255);
+    }
+
+    bool vChangeDisplaySurfaceResolution (int, int) override {
+      Output::Warning("Player does not change resolution on NDS");
+      return false;
     }
 
   private:

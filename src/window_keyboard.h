@@ -49,7 +49,11 @@ public:
 		ZhTw1,
 		ZhTw2,
 		RuCyrl,
+#ifdef __NDS__
+		Letter = 0,
+#else
 		Letter,
+#endif
 		Symbol,
 		MODE_END
 	};

@@ -59,11 +59,16 @@ private:
 	BitmapRef bitmap;
 	BitmapRef black;
 
-	int ox = 0;
-	int oy = 0;
+	position ox = 0;
+	position oy = 0;
+	
+	position text_height = 12;
 
-	int text_height = 12;
+#ifdef __NDS__
+	int message_max = 1;
+#else
 	int message_max = 10;
+#endif
 
 	std::deque<MessageOverlayItem> messages;
 	/** Last message added to the console before linebreak processing */

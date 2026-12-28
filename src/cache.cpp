@@ -90,7 +90,11 @@ namespace {
 
 	std::string system2_name;
 
+#ifdef __NDS__
+	constexpr int cache_limit = 1024;
+#else
 	constexpr int cache_limit = 10 * 1024 * 1024;
+#endif
 	size_t cache_size = 0;
 
 	void FreeBitmapMemory() {
