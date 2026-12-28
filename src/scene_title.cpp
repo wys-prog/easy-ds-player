@@ -196,6 +196,7 @@ void Scene_Title::CreateTitleGraphic() {
 	} else {
 		title.reset(new Sprite());
 		title->SetBitmap(Bitmap::Create(Player::screen_width, Player::screen_height, Color(0, 0, 0, 255)));
+		//SA:title->SetBitmap(DisplayUi->GetDisplaySurface());
 	}
 }
 

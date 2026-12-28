@@ -15,6 +15,7 @@
  * along with EasyRPG Player. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#ifndef __NDS__
 // Headers
 #include <algorithm>
 #include <vector>
@@ -480,3 +481,4 @@ void Transition::Update() {
 	current_frame++;
 }
 
+#endif

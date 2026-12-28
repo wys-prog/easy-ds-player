@@ -122,9 +122,14 @@ private:
 
 	const uint32_t size_random_blocks = 4;
 
+#ifdef __NDS__
+	BitmapRef snapshot;
+	bool ready = false;
+#else
 	BitmapRef screen1;
 	BitmapRef screen2;
 	BitmapRef random_block_transition;
+#endif
 
 	Type transition_type = TransitionNone;
 	Scene *scene = nullptr;
@@ -147,7 +152,11 @@ private:
 	int flash_iterations = 0;
 
 	std::vector<int> zoom_position;
+#ifdef __NDS__
+	std::vector<uint16_t> random_blocks;
+#else
 	std::vector<uint32_t> random_blocks;
+#endif
 	std::vector<int32_t> mosaic_random_offset;
 	uint32_t current_blocks_print;
 
