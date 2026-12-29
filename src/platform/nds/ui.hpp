@@ -82,7 +82,9 @@ namespace nds {
     NdsUi (long int &, long int &, const Game_Config &cfg): BaseUi(cfg) {
       const DynamicFormat format(32, 0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000, PF::NoAlpha);
       Bitmap::SetFormat(Bitmap::ChooseFormat(format));
-      this->main_surface = Bitmap::Create(320, 240, false);
+      // Ecran interne en VRAM, juste apres l'image affichee
+      this->main_surface = Bitmap::Create((void*)0x06818000, 320, 240, 640, NDSBitmap::format);
+      this->main_surface->Clear();
       this->back_color = Color(0xFE, 0xE, 0xA, 255);
     }
 
