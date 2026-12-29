@@ -65,7 +65,7 @@ private:
 	position text_height = 12;
 
 #ifdef __NDS__
-	int message_max = 1;
+	int message_max = 0;
 #else
 	int message_max = 10;
 #endif

@@ -621,6 +621,7 @@ std::vector<std::string> Utils::Tokenize(std::string_view str_to_tokenize, const
 	}
 
 	tokens.push_back(EncodeUTF(cur_token));
+	tokens.shrink_to_fit();
 
 	return tokens;
 }

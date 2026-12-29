@@ -167,9 +167,11 @@ static void WriteLog(LogLevel lvl, std::string const& msg, Color const& c = Colo
 	log_cb(lvl, msg, log_cb_udata);
 
 	// output to overlay
+#ifndef __NDS__
 	if (lvl != LogLevel::Debug && lvl != LogLevel::Error) {
 		Graphics::GetMessageOverlay().AddMessage(msg, c);
 	}
+#endif
 }
 
 static void HandleErrorOutput(const std::string& err) {

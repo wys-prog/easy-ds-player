@@ -1,6 +1,7 @@
+#include <algorithm>
 #include <cstddef>
-#include <cstdio>
 #include <cstdlib>
+#include <cstdio>
 #include <nds.h>
 
 #include "../heap.hpp"

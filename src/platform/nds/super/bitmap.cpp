@@ -33,6 +33,7 @@
 #include "options.h"
 #include "output.h"
 #include "utils.h"
+#include "image_indexed.hpp"
 
 namespace {
 	/** Rows are processed in chunks of this size (512 bytes of stack, lives in DTCM) */
@@ -288,6 +289,21 @@ Bitmap::Bitmap(Filesystem_Stream::InputStream stream, bool transparent, uint32_t
 	}
 
 	ImageOut image_out;
+		
+	if ((flags & Flag_ReadOnly) && !(flags & Flag_System)) {
+		IndexedImage img;
+		if (ReadIndexed(stream, transparent, img)) {
+			store = Store::Pal8;
+			Init(img.width, img.height, img.pixels, img.pitch);
+			owns = true;
+			palette = img.palette;
+			palette_size = 256;
+			original_bpp = 8;
+			id = ToString(stream.GetName());
+			CheckPixels(flags);
+			return;
+		}
+	}
 	uint8_t magic[4] = {};
 	const size_t bytes = stream.read(reinterpret_cast<char*>(magic), 4).gcount();
 	stream.seekg(0, std::ios::ios_base::beg);

@@ -32,6 +32,7 @@ Plane::Plane() : Drawable(0)
 void Plane::Draw(Bitmap& dst) {
 	if (!bitmap) return;
 
+#ifndef __NDS__
 	if (needs_refresh) {
 		needs_refresh = false;
 
@@ -43,8 +44,9 @@ void Plane::Draw(Bitmap& dst) {
 		tone_bitmap->Clear();
 		tone_bitmap->ToneBlit(0, 0, *bitmap, bitmap->GetRect(), tone_effect, Opacity::Opaque());
 	}
-
+	
 	BitmapRef source = tone_effect == Tone() ? bitmap : tone_bitmap;
+#endif
 
 	Rect dst_rect = dst.GetRect();
 	int src_x = -ox - GetRenderOx();
@@ -89,7 +91,16 @@ void Plane::Draw(Bitmap& dst) {
 	}
 	src_y += shake_y;
 
+#ifdef __NDS__
+	dst.TiledBlit(src_x + offset_x, src_y, bitmap->GetRect(), *bitmap, dst_rect, 255);
+
+	if (!(tone_effect == Tone())) {
+		// Tint what was just drawn, in place
+		dst.ToneBlit(dst_rect.x, dst_rect.y, dst, dst_rect, tone_effect, Opacity::Opaque());
+	}
+#else
 	dst.TiledBlit(src_x + offset_x, src_y, source->GetRect(), *source, dst_rect, 255);
+#endif
 
 	if (!Game_Map::LoopHorizontal()) {
 		// Clear out of bounds map area visible during shake

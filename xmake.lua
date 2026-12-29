@@ -320,6 +320,7 @@ if not CALICO_ARM7 or not os.isfile(CALICO_ARM7) then
 end
 
 add_ldflags("-specs=" .. CALICO_SPECS, {force = true})
+add_ldflags("-specs=nano.specs", {force = true})
 
 if os.isdir(path.join(CALICO, "lib")) then
     add_linkdirs(path.join(CALICO, "lib"))
