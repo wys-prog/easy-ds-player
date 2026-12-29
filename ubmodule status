@@ -1,0 +1,10 @@
+[33md5230e6c3[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mdev-0.4.2.mel[m[33m, [m[1;31morigin/dev-0.4.2.remove.Data.Storage[m[33m, [m[1;32mdev-0.4.2.remove.Data.Storage[m[33m)[m changes: added a kind of heap checker and wrapped malloc and free thingies, but still couldn't find any solution
+[33m393d266f1[m changes: trying to fix the issue. It seems being a stack issue... Even though the fixes aren't showing that.
+[33m5ba747380[m changes: broke the DAMN build system.
+[33mf6f623050[m[33m ([m[1;31morigin/dev-0.4[m[33m)[m changes: trying to fix issues. I already fixed one DATA ABORT with a miss of FILE* check
+[33m9b449c94d[m changes: small changes (testing push)
+[33ma081c3fc0[m[33m ([m[1;32mdev-0.4[m[33m)[m changes: fixing a DATA ABORT, but still bugs are persisting
+[33m46c8c95ac[m this is also useless mate
+[33m02f7d84f6[m[33m ([m[1;31morigin/dev-0.1[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mdev-0.1[m[33m)[m changes: fixed data ABORT exception. Actually, it was just me forgetting to create the bitmap inside NinDS::NinUi::main_surface (inherited from BaseUi)
+[33mbda611b94[m changes: still not working, but working a bit.
+[33mb69ce0fe8[m changes: removing Git submodules hell

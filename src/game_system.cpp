@@ -624,6 +624,11 @@ void Game_System::OnSeReady(FileRequestResult* result, lcf::rpg::Sound se, bool 
 		return;
 	}
 
+#ifndef SUPPORT_AUDIO
+	// Pas de son sur cette plateforme : inutile d'ouvrir et de decoder le fichier
+	return;
+#endif
+
 	auto se_cache = AudioSeCache::GetCachedSe(result->file);
 	if (!se_cache) {
 		Filesystem_Stream::InputStream stream;

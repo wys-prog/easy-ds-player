@@ -1,13 +1,16 @@
 #include <nds.h>
 #include <cstdio>
+#include <malloc.h>
 
 namespace nds {
   unsigned long getUsedHeap (void) {
-    return (unsigned long)(getHeapEnd() - getHeapStart());
+    // Octets reellement alloues (baisse apres un free)
+    return (unsigned long)mallinfo().uordblks;
   }
   
   unsigned long getAvailableHeap (void) {
-    return (unsigned long)(getHeapLimit() - getHeapEnd());
+    // Jamais utilise + blocs liberes reutilisables
+    return (unsigned long)(getHeapLimit() - getHeapEnd()) + mallinfo().fordblks;
   }
 
   unsigned long getTotalHeap () {

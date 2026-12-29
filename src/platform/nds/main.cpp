@@ -1,8 +1,6 @@
 #include <nds.h>
 #include <fat.h>
-#include <atomic>
-#include <chrono>
-#include <thread>
+#include <exception>
 #include <filesystem>
 
 #include "heap.hpp"
@@ -18,27 +16,14 @@ void nds_terminate_it (void);
 
 bool init_nds_subsystem (void) ITCM_CODE;
 
-void pthrun (void) {
-  while (1) {
-    iprintf("memory : %luKB (%luKB)/%luKB\r", 
-      nds::getUsedHeap() >> 10, 
-      nds::getAvailableHeap() >> 10, 
-      nds::getTotalHeap() >> 10);
-    std::this_thread::sleep_for(std::chrono::microseconds(100));
-  }
-}
-
 int main (void) {
   if (! init_nds_subsystem()) {
     crash ("cannot init nds!");
   }
   
-  std::thread thmem{pthrun};
   std::set_terminate(nds_terminate_it);
   Player::Init({});
   Player::Run();
-
-  thmem.join();
 
   return Player::exit_code;
 }
