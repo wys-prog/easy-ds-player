@@ -1,2 +1,0 @@
-heap[88017]: heap cannot examine process 87171 (with name like '87171') because it no longer appears to be running.
-heap[88017]: [fatal] mach port for process 0 not valid

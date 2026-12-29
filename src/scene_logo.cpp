@@ -37,6 +37,10 @@
 #include <ctime>
 #include <memory>
 
+#ifdef __NDS__
+#include "baseui.h"
+#endif
+
 Scene_Logo::Scene_Logo() :
 	frame_counter(0) {
 	type = Scene::Logo;
@@ -169,15 +173,16 @@ BitmapRef Scene_Logo::LoadLogo() {
 		else {
 			current_logo = Bitmap::Create(easyrpg_logo, sizeof(easyrpg_logo), false);
 		}
-#else
 		current_logo = Bitmap::Create(easyrpg_logo, sizeof(easyrpg_logo), false);
+#else
+		current_logo = DisplayUi->GetDisplaySurface();
 #endif
 	} else {
 		// Load external logos
 		const auto& logo_bytes = logos[current_logo_index - 1];
 		current_logo = Bitmap::Create(logo_bytes.data(), logo_bytes.size(), false);
 	}
-	
+
 	return current_logo;
 }
 
