@@ -52,6 +52,7 @@ PROJECT_C_FLAGS = {
     "-fno-jump-tables",
     "-fno-peel-loops",
     "-U__STRICT_ANSI__",
+    "-g3",
 }
 
 PROJECT_CXX_FLAGS = {
@@ -75,6 +76,7 @@ PROJECT_CXX_FLAGS = {
     "-fno-peel-loops",
     "-fmodules",
     "-U__STRICT_ANSI__",
+    "-g3",
 }
 
 PROJECT_LD_FLAGS = {
@@ -90,6 +92,7 @@ PROJECT_LD_FLAGS = {
     "-fno-rtti",
     "-fno-exceptions",
     "-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc",
+    "-g3",
 
     "-flto",
     OPTIMIZATION,

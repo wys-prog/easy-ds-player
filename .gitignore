@@ -123,5 +123,4 @@ eboot.bin
 *.pem
 *.keystore
 *.jks
-vendor/
 .xmake/

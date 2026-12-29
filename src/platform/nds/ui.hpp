@@ -6,6 +6,10 @@
 #include "ndsbm.hpp"
 #include "output.h"
 
+extern "C" {
+  void crash (const char*);
+}
+
 namespace nds {
   
   enum class VramBanks: unsigned {
@@ -85,6 +89,11 @@ namespace nds {
     bool vChangeDisplaySurfaceResolution (int, int) override {
       Output::Warning("Player does not change resolution on NDS");
       return false;
+    }
+
+    bool HandleErrorOutput(const std::string& msg) { 
+      crash (msg.c_str());
+      return true; 
     }
 
   private:

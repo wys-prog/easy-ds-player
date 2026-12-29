@@ -15,7 +15,7 @@ extern "C" {
     void *p = __real_malloc(size);
 
     if (!p) {
-      iprintf("\n[MALLOC FAILED] %lu bytes\n", (unsigned long)size);
+      iprintf("\n[MALLOC FAILED] %luB/%luB\n", (unsigned long)size, nds::getAvailableHeap());
     }
 
     return p;
@@ -35,7 +35,7 @@ extern "C" {
     void *p = __real_realloc(ptr, size);
 
     if (!p && size) {
-      iprintf("\n[REALLOC FAILED] %lu bytes\n", (unsigned long)size);
+      iprintf("\n[REALLOC FAILED] %luB/%luB\n", (unsigned long)size, nds::getAvailableHeap());
     }
 
     return p;

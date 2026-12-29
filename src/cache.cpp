@@ -91,7 +91,7 @@ namespace {
 	std::string system2_name;
 
 #ifdef __NDS__
-	constexpr int cache_limit = 1024;
+	constexpr int cache_limit = 32;
 #else
 	constexpr int cache_limit = 10 * 1024 * 1024;
 #endif
