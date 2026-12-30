@@ -29,7 +29,7 @@ void __wrap_free(void *ptr);
 namespace {
 
 static constexpr unsigned dtcmHeapSize = 3 * 1024;
-static constexpr unsigned itcmHeapSize = 24 * 1024;
+static constexpr unsigned itcmHeapSize = 26 * 1024;
 
 #ifndef ITCM_BSS
 #define ITCM_BSS __attribute__((section(".itcm.heap")))
