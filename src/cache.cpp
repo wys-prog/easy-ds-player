@@ -214,7 +214,11 @@ namespace {
 		static_assert(Material::REND < T && T < Material::END, "Invalid material.");
 		const Spec& s = spec[T];
 
+#ifdef __NDS__
+		BitmapRef bitmap = Bitmap::Create(16, 16, false);
+#else
 		BitmapRef bitmap = Bitmap::Create(s.max_width, s.max_height, false);
+#endif
 
 		// ToDo: Maybe use different renderers depending on material
 		// Will look ugly for some image types
