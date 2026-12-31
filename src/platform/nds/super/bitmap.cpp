@@ -100,8 +100,11 @@ void Bitmap::Init(int width, int height, void* pixels, int pitch) {
 }
 
 Bitmap::~Bitmap() {
-	if (owns) std::free(data);
-	std::free(palette);
+	// Views and wrappers borrow their memory
+	if (owns) {
+		std::free(data);
+		std::free(palette);
+	}
 }
 
 /** Converts the RGBA8888 buffer of the image loaders in place, then shrinks it */
@@ -265,6 +268,32 @@ BitmapRef Bitmap::Create(void *pixels, int width, int height, int pitch, const D
 	return std::make_shared<Bitmap>(pixels, width, height, pitch, format);
 }
 
+BitmapRef Bitmap::SubView(BitmapRef const& parent, Rect const& rect) {
+	if (!parent || !parent->data) return BitmapRef();
+
+	const int x = std::max(0, (int)rect.x);
+	const int y = std::max(0, (int)rect.y);
+	const int w = std::min(rect.x + rect.width, (int)parent->w_) - x;
+	const int h = std::min(rect.y + rect.height, (int)parent->h_) - y;
+	if (w <= 0 || h <= 0) return BitmapRef();
+
+	// The deleter holds the parent, so normal bitmaps need no extra member
+	BitmapRef view(new Bitmap(), [parent](Bitmap* b) { delete b; });
+
+	view->store = parent->store;
+	view->palette = parent->palette;
+	view->transparent_ = parent->transparent_;
+	view->read_only = parent->read_only;
+	view->image_opacity = parent->image_opacity;
+	view->original_bpp = parent->original_bpp;
+	view->bg_color = parent->bg_color;
+	view->sh_color = parent->sh_color;
+	view->font = parent->font;
+	view->Init(w, h, parent->data + y * parent->pitch_ + x * parent->bpp(), parent->pitch_);
+
+	return view;
+}
+
 Bitmap::Bitmap(int width, int height, bool transparent) {
 	transparent_ = transparent;
 	Init(width, height, nullptr, 0);
@@ -388,7 +417,8 @@ bool Bitmap::WritePNG(std::ostream& os, Rect const& src_rect) const {
 }
 
 size_t Bitmap::GetSize() const {
-	return data ? size_t(pitch_) * h_ + palette_size * 2 : 0;
+	// Borrowed memory does not count
+	return owns ? size_t(pitch_) * h_ + palette_size * 2 : 0;
 }
 
 ImageOpacity Bitmap::ComputeImageOpacity() const {
