@@ -32,12 +32,16 @@ Screen::Screen() : Drawable(Priority_Screen)
 void Screen::Draw(Bitmap& dst) {
 	auto flash_color = Main_Data::game_screen->GetFlashColor();
 	if (flash_color.alpha > 0) {
+#ifdef __NDS__
+		dst.FillRect(dst.GetRect(), flash_color);
+#else
 		if (!flash) {
 			flash = Bitmap::Create(dst.GetWidth(), dst.GetHeight(), flash_color);
 		} else {
 			flash->Fill(flash_color);
 		}
 		dst.Blit(0, 0, *flash, flash->GetRect(), 255);
+#endif
 	}
 
 	if (viewport != Rect()) {

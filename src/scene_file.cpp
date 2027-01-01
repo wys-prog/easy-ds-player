@@ -47,7 +47,11 @@ std::unique_ptr<Sprite> Scene_File::MakeArrowSprite(bool down) {
 	int sprite_height = 8;
 
 	Rect rect = Rect(40, (down ? 16 : sprite_height), 16, sprite_height);
+	#ifdef __NDS__
+	auto bitmap = Bitmap::SubView(Cache::System(), rect);
+#else
 	auto bitmap = Bitmap::Create(*(Cache::System()), rect);
+#endif
 	auto sprite = std::unique_ptr<Sprite>(new Sprite());
 	sprite->SetVisible(false);
 	sprite->SetZ(Priority_Window + 2);
