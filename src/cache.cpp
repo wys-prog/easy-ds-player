@@ -486,7 +486,12 @@ BitmapRef Cache::Tile(std::string_view filename, int tile_id) {
 		rect.x += sub_tile_id % 6 * 16;
 		rect.y += sub_tile_id / 6 * 16;
 
+#ifdef __NDS__
+		// Thanks to __NDS__ extensions!
+		auto bmp = Bitmap::SubView(chipset, rect); 
+#else
 		auto bmp = Bitmap::Create(*chipset, rect);
+#endif
 		bmp->SetId(fmt::format("{}/{}", chipset->GetId(), tile_id));
 		cache_tiles[key] = bmp;
 

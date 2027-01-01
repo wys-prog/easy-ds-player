@@ -259,7 +259,6 @@ void Scene::Update() {
 }
 
 void Scene::Push(std::shared_ptr<Scene> const& new_scene, bool pop_stack_top) {
-	iprintf("pushing %s\n", scene_names[new_scene->type]);
 	if (pop_stack_top) {
 		old_instances.push_back(instances.back());
 		instances.pop_back();

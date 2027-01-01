@@ -97,7 +97,7 @@ public:
 	 */
 	static BitmapRef Create(void *pixels, int width, int height, int pitch, const DynamicFormat& format);
 
-	/**
+	/** __NDS__ extension
 	 * Creates a view on a part of another bitmap. No pixels are copied or
 	 * allocated: the view reads and writes the memory of the parent.
 	 *

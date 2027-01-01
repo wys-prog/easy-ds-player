@@ -15,5 +15,13 @@ namespace nds {
 
   bool isVramBankBusy (void*);
   void* getVramBank (unsigned); // Anyways, we can't ask for more than 128KiB
-  void freeVramBank(void*);
+  void freeVramBank (void*);
+  bool copyToVram16 (void*, const void*, unsigned);
+  void* takeVramBank (void*);
+
+  unsigned getTotalVram (void);
+  unsigned getReservedVram (void);
+  unsigned getFreeVram (void);
+  unsigned getTotalUserVram (void);
+  unsigned getUsedUserVram (void);
 }
