@@ -45,7 +45,11 @@ void MessageOverlay::Draw(Bitmap& dst) {
 
 	for (auto& message : messages) {
 		if (!message.hidden || show_all) {
+#ifdef __NDS__
 			bitmap->FillRect(Rect(0, i * text_height, Player::screen_width, text_height), Color(0, 0, 0, 128));
+#else
+			bitmap->Blit(0, i * text_height, *black, black->GetRect(), 128);
+#endif
 
 			std::string text = message.text;
 			if (message.repeat_count > 0) {
@@ -128,6 +132,10 @@ void MessageOverlay::OnResolutionChange() {
 		DrawableMgr::Register(this);
 	}
 
+#ifndef __NDS__
+	black = Bitmap::Create(Player::screen_width, text_height, Color(0, 0, 0, 255));
+#endif
+#warning Modify this to a view?
 	bitmap = Bitmap::Create(Player::screen_width, text_height * message_max, true);
 }
 

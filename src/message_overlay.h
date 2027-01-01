@@ -57,7 +57,9 @@ private:
 	bool IsAnyMessageVisible() const;
 
 	BitmapRef bitmap;
-
+#ifndef __NDS__
+	BitmapRef black;
+#endif
 
 	position ox = 0;
 	position oy = 0;
@@ -65,7 +67,7 @@ private:
 	position text_height = 12;
 
 #ifdef __NDS__
-	int message_max = 0;
+	int message_max = 1;
 #else
 	int message_max = 10;
 #endif

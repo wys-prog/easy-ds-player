@@ -979,7 +979,11 @@ bool Font::RenderImpl(Bitmap& dest, int const x, int const y, const Bitmap& sys,
 				dest.MaskedBlit(rect, *gret.bitmap, 0, 0, *sys_large, src_x, src_y);
 			} else {
 				auto col = sys.GetColorAt(current_style.color_offset.x + src_x, current_style.color_offset.y + src_y);
+#ifdef __NDS__
 				dest.MaskedBlit(rect, *gret.bitmap, 0, 0, col);
+#else
+				dest.MaskedBlit(rect, *gret.bitmap, 0, 0, *col_bm, 0, 0);
+#endif
 			}
 		} else {
 			// Color glyphs, emojis etc.
@@ -1017,7 +1021,11 @@ bool Font::RenderImpl(Bitmap& dest, int const x, int const y, const Bitmap& sys,
 			dest.MaskedBlit(rect, *gret.bitmap, 0, 0, sys, src_x, src_y);
 		} else {
 			auto col = sys.GetColorAt(current_style.color_offset.x + src_x, current_style.color_offset.y + src_y);
+#ifdef __NDS__
 			dest.MaskedBlit(rect, *gret.bitmap, 0, 0, col);
+#else
+			dest.MaskedBlit(rect, *gret.bitmap, 0, 0, *col_bm, 0, 0);
+#endif
 		}
 	} else {
 		// Color glyphs, emojis etc.
