@@ -57,7 +57,7 @@ private:
 	bool IsAnyMessageVisible() const;
 
 	BitmapRef bitmap;
-	BitmapRef black;
+
 
 	position ox = 0;
 	position oy = 0;

@@ -206,11 +206,20 @@ void Window_ShopParty::OnCharsetSpriteReady(FileRequestResult* /* result */, int
 		int sy = ((sprite_id / 4) * 4 + 2) * height;
 		Rect src(sx, sy, width, height);
 		for (int k = 0; k < 2; k++) {
-			BitmapRef bm2 = Bitmap::Create(width, height, true);
-			bm2->Clear();
-			bm2->Blit(0, 0, *bm, src, 255);
-			if (k == 0)
-				bm2->ToneBlit(0, 0, *bm2, bm2->GetRect(), Tone(128, 128, 128, 0), Opacity::Opaque());
+						BitmapRef bm2;
+#ifdef __NDS__
+			if (k == 1) {
+				// image non modifiée : une simple vue suffit
+				bm2 = Bitmap::SubView(bm, src);
+			}
+#endif
+			if (!bm2) {
+				bm2 = Bitmap::Create(width, height, true);
+				bm2->Clear();
+				bm2->Blit(0, 0, *bm, src, 255);
+				if (k == 0)
+					bm2->ToneBlit(0, 0, *bm2, bm2->GetRect(), Tone(128, 128, 128, 0), Opacity::Opaque());
+			}
 			bitmaps[party_index][j][k] = bm2;
 		}
 	}

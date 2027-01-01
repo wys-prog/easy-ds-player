@@ -489,6 +489,7 @@ BitmapRef Cache::Tile(std::string_view filename, int tile_id) {
 #ifdef __NDS__
 		// Thanks to __NDS__ extensions!
 		auto bmp = Bitmap::SubView(chipset, rect); 
+		if (!bmp) bmp = Bitmap::Create(16, 16, true);
 #else
 		auto bmp = Bitmap::Create(*chipset, rect);
 #endif

@@ -45,7 +45,7 @@ void MessageOverlay::Draw(Bitmap& dst) {
 
 	for (auto& message : messages) {
 		if (!message.hidden || show_all) {
-			bitmap->Blit(0, i * text_height, *black, black->GetRect(), 128);
+			bitmap->FillRect(Rect(0, i * text_height, Player::screen_width, text_height), Color(0, 0, 0, 128));
 
 			std::string text = message.text;
 			if (message.repeat_count > 0) {
@@ -128,7 +128,6 @@ void MessageOverlay::OnResolutionChange() {
 		DrawableMgr::Register(this);
 	}
 
-	black = Bitmap::Create(Player::screen_width, text_height, Color(0, 0, 0, 255));
 	bitmap = Bitmap::Create(Player::screen_width, text_height * message_max, true);
 }
 
