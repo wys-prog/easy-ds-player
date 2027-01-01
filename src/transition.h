@@ -123,7 +123,6 @@ private:
 	const uint32_t size_random_blocks = 4;
 
 #ifdef __NDS__
-	BitmapRef snapshot;
 	bool ready = false;
 #else
 	BitmapRef screen1;

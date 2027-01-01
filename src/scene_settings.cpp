@@ -61,7 +61,7 @@ void Scene_Settings::CreateTitleGraphic() {
 }
 
 void Scene_Settings::CreateMainWindow() {
-	root_options.clear();
+	decltype(root_options){}.swap(root_options);
 	root_options.insert(root_options.end(), {
 		{ Window_Settings::eVideo,	"Video" },
 		{ Window_Settings::eAudio,	"Audio" },

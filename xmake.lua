@@ -91,7 +91,7 @@ PROJECT_LD_FLAGS = {
     "-Wl,--cref",
     "-fno-rtti",
     "-fno-exceptions",
-    "-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc",
+    "-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free",
     "-g3",
 
     "-flto",

@@ -3,7 +3,7 @@
 
 #ifdef __NDS__
 // ARM code in ITCM: 32 bit instructions with zero wait states, unlike Thumb/ARM from main RAM
-#define HOT __attribute__((section(".itcm"), long_call, target("arm"), noinline, optimize("O3")))
+#define HOT __attribute__((section(".itcm"), long_call, target("arm"), noinline, optimize("O3", "no-tree-loop-distribute-patterns")))
 #else
 #define HOT
 #endif
