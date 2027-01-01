@@ -31,6 +31,7 @@
 class Weather : public Drawable {
 public:
 	Weather();
+	~Weather();
 
 	void Draw(Bitmap& dst) override;
 	void Update();
