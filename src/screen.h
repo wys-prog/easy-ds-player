@@ -42,7 +42,6 @@ public:
 	void SetViewport(const Rect& rect);
 
 private:
-	BitmapRef flash;
 
 	Rect viewport;
 };

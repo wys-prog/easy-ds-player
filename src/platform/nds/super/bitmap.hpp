@@ -97,6 +97,32 @@ public:
 	 */
 	static BitmapRef Create(void *pixels, int width, int height, int pitch, const DynamicFormat& format);
 
+	/** __NDS__ extension
+	 * Creates a view on a part of another bitmap. No pixels are copied or
+	 * allocated: the view reads and writes the memory of the parent.
+	 *
+	 * The view keeps the parent alive. It only costs the Bitmap object itself,
+	 * and normal bitmaps get no bigger or slower.
+	 *
+	 * - (0, 0) of the view is (rect.x, rect.y) of the parent.
+	 * - Drawing on the view changes the parent, and the other way around.
+	 * - A view of a paletted (read-only) bitmap is read-only too.
+	 * - width() * bpp() is not the pitch: always step rows with pitch().
+	 * - Do not Blit between a view and its parent (or a sibling view) when the
+	 *   areas overlap, the overlap is not detected.
+	 * - Tile opacity and the id are not inherited.
+	 *
+	 * Example:
+	 *   BitmapRef face = Bitmap::SubView(faceset, Rect(48, 0, 48, 48));
+	 *   dst.Blit(x, y, *face, face->GetRect(), Opacity::Opaque());
+	 *
+	 * @param parent bitmap to look into.
+	 * @param rect area of the parent, clipped to its bounds.
+	 *
+	 * @return the view, or nullptr if the area is empty.
+	 */
+	static BitmapRef SubView(BitmapRef const& parent, Rect const& rect);
+
 	Bitmap(int width, int height, bool transparent);
 	Bitmap(Filesystem_Stream::InputStream stream, bool transparent, uint32_t flags);
 	Bitmap(const uint8_t* data, unsigned bytes, bool transparent, uint32_t flags);
@@ -647,6 +673,9 @@ private:
 	TileOpacity tile_opacity;
 	FontRef font;
 	std::string id;
+
+	/** Empty bitmap, filled in by SubView */
+	Bitmap() = default;
 
 	void Init(int width, int height, void* pixels, int pitch);
 	void Load(void* rgba, int width, int height, uint32_t flags);

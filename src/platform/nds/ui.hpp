@@ -5,20 +5,13 @@
 #include "super/bitmap.hpp"
 #include "ndsbm.hpp"
 #include "output.h"
+#include "vram.hpp"
 
 extern "C" {
   void crash (const char*);
 }
 
 namespace nds {
-  
-  enum class VramBanks: unsigned {
-    A = 0x06800000,
-    B = 0x06820000,
-    C = 0x06840000,
-    D = 0x06860000,
-  };
-  
   class NdsUi: public BaseUi {
   public:
     bool ProcessEvents (void) override {
@@ -82,9 +75,7 @@ namespace nds {
     NdsUi (long int &, long int &, const Game_Config &cfg): BaseUi(cfg) {
       const DynamicFormat format(32, 0x000000FF, 0x0000FF00, 0x00FF0000, 0xFF000000, PF::NoAlpha);
       Bitmap::SetFormat(Bitmap::ChooseFormat(format));
-      // Ecran interne en VRAM, juste apres l'image affichee
       this->main_surface = Bitmap::Create((void*)0x06818000, 320, 240, 640, NDSBitmap::format);
-      this->main_surface->Clear();
       this->back_color = Color(0xFE, 0xE, 0xA, 255);
     }
 

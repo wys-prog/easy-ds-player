@@ -29,13 +29,32 @@
 #include "output.h"
 #include "rand.h"
 
+#ifdef __NDS__
+#include "platform/nds/vram.hpp"
+#endif
+
 Weather::Weather() :
 	Drawable(Priority_Weather, Drawable::Flags::Shared)
 {
 	DrawableMgr::Register(this);
 
 	auto rect = Main_Data::game_screen->GetScreenEffectsRect();
+#ifdef __NDS__
+	void* vram = nds::getVramBank(rect.width*rect.height);
+	if (vram) {
+		const DynamicFormat format = DynamicFormat(16, 0x001F, 0x03E0, 0x7C00, 0x0000, PF::AlphaType::NoAlpha);
+		weather_surface = Bitmap::Create(vram, rect.width, rect.height, rect.width * sizeof(Color), format);
+	} else {
+		Output::Warning("unable to put weather in VRAM!");
+		weather_surface = Bitmap::Create(rect.width, rect.height, true);
+	}
+#else
 	weather_surface = Bitmap::Create(rect.width, rect.height, true);
+#endif
+}
+
+Weather::~Weather() {
+	nds::freeVramBank(weather_surface->pixels());
 }
 
 void Weather::Update() {

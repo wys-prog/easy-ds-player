@@ -1,14 +1,4 @@
-// Low-memory replacements for transition.cpp (at most ONE extra bitmap).
-//
-// transition.h: remove screen1, screen2, random_block_transition, current_blocks_print
-//   add:    BitmapRef snapshot;  bool ready = false;
-//   change: std::vector<uint16_t> random_blocks;
-//
-// graphics.cpp, Graphics::Draw(): while the transition is active, the scene below
-// it must still be drawn, so min_z must stay at its lowest value:
-//   if (transition.IsActive()) { /* do NOT set min_z = transition.GetZ() */ }
-//
-// Keep GetDefaultFrames, the constructor and PrependFlashes unchanged.
+// Low-memory replacements for transition.cpp (NO SUCH extra bitmap!!!).
 
 #include <algorithm>
 #include <vector>
@@ -31,8 +21,7 @@
 #include "output.h"
 #include "rand.h"
 
-int Transition::GetDefaultFrames(Transition::Type type)
-{
+int Transition::GetDefaultFrames(Transition::Type type) {
 	switch (type) {
 		case TransitionFadeIn:
 		case TransitionFadeOut:
@@ -48,8 +37,7 @@ int Transition::GetDefaultFrames(Transition::Type type)
 	return 0;
 }
 
-Transition::Transition() : Drawable(Priority_Transition, Drawable::Flags::Global)
-{
+Transition::Transition() : Drawable(Priority_Transition, Drawable::Flags::Global) {
 	DrawableMgr::Register(this);
 }
 
@@ -89,12 +77,13 @@ void Transition::Init(Type type, Scene *linked_scene, int duration, bool next_er
 		return;
 	}
 
-	snapshot.reset();
-
-	// The old picture is only needed if neither side is black
-	if (type != TransitionNone && !from_erase && !next_erase) {
-		snapshot = DisplayUi->CaptureScreen();
-	}
+	/** REMOVED
+	 * 
+	 * // The old picture is only needed if neither side is black
+	 * if (type != TransitionNone && !from_erase && !next_erase) {
+	 * 	snapshot = DisplayUi->CaptureScreen();
+	 * }
+	 */
 
 	total_frames = duration;
 	SetVisible(true);
@@ -183,6 +172,31 @@ static void Darken(Bitmap& dst, int level) {
 	}
 }
 
+static uint16_t* Line(Bitmap& b, int y) {
+	return reinterpret_cast<uint16_t*>(static_cast<uint8_t*>(b.pixels()) + y * b.pitch());
+}
+
+// Moves the contents of a rect by (dx, dy) inside that rect, blackening what is uncovered
+static void ShiftRect(Bitmap& b, int rx, int ry, int rw, int rh, int dx, int dy) {
+	const int cw = rw - std::abs(dx);
+	const int ch = rh - std::abs(dy);
+	const Color black(0, 0, 0, 255);
+
+	for (int i = 0; cw > 0 && i < ch; ++i) {
+		int y = dy > 0 ? ry + rh - 1 - i : ry + i;
+		uint16_t* out = Line(b, y) + rx;
+		const uint16_t* in = Line(b, y - dy) + rx;
+		if (dx > 0) {
+			for (int x = rw - 1; x >= dx; --x) out[x] = in[x - dx];
+		} else {
+			for (int x = 0; x < cw; ++x) out[x] = in[x - dx];
+		}
+	}
+
+	if (dx) b.FillRect(Rect(dx > 0 ? rx : rx + std::max(0, cw), ry, std::min(rw, std::abs(dx)), rh), black);
+	if (dy) b.FillRect(Rect(rx, dy > 0 ? ry : ry + std::max(0, ch), rw, std::min(rh, std::abs(dy))), black);
+}
+
 void Transition::Draw(Bitmap& dst) {
 	if (!IsActive())
 		return;
@@ -194,79 +208,42 @@ void Transition::Draw(Bitmap& dst) {
 	// dst already holds the live scene at this point
 	if (!ready || transition_type == TransitionNone) {
 		if (from_erase) dst.Fill(black);
-		else if (snapshot) dst.Blit(0, 0, *snapshot, snapshot->GetRect(), Opacity::Opaque());
 		return;
 	}
-
-	// The single scratch bitmap, holding a copy of dst
-	auto copy_dst = [&]() {
-		if (!snapshot) snapshot = Bitmap::Create(w, h, false);
-		snapshot->Blit(0, 0, dst, dst.GetRect(), Opacity::Opaque());
-	};
 
 	if (flash_iterations > 0) {
 		if (from_erase) { dst.Fill(black); return; }
-		// With two visible pictures the snapshot is the old one, don't overwrite it
-		if (to_erase) copy_dst();
 		auto color = Flash::MakeColor(flash.red, flash.green, flash.blue, flash.current_level);
-		dst.BlendBlit(0, 0, *snapshot, snapshot->GetRect(), color, 255);
+		const int a = color.alpha;
+		for (int y = 0; y < h; ++y) {
+			uint16_t* line = Line(dst, y);
+			for (int x = 0; x < w; ++x) {
+				int c = line[x];
+				int r = ((c & 31) * (255 - a) + (color.red >> 3) * a) / 255;
+				int g = (((c >> 5) & 31) * (255 - a) + (color.green >> 3) * a) / 255;
+				int b = (((c >> 10) & 31) * (255 - a) + (color.blue >> 3) * a) / 255;
+				line[x] = (c & 0x8000) | (b << 10) | (g << 5) | r;
+			}
+		}
 		return;
 	}
 
-	const int tf = total_frames - 1;
+	const int tf = std::max(1, total_frames - 1);
 	const int cf = current_frame;
-	const bool both_visible = !from_erase && !to_erase;
 
-	// Paints a region belonging to the new (true) or old (false) picture.
-	// The non-black picture is already in dst, so usually only black is painted.
+	// Blackens a region if it belongs to the black picture
 	auto paint = [&](int x, int y, int rw, int rh, bool is_new) {
-		if (rw <= 0 || rh <= 0) return;
-		if (both_visible) {
-			if (!is_new) dst.Blit(x, y, *snapshot, Rect(x, y, rw, rh), Opacity::Opaque());
-		} else if (is_new == to_erase) {
-			dst.FillRect(Rect(x, y, rw, rh), black);
-		}
+		if (rw > 0 && rh > 0 && is_new == to_erase) dst.FillRect(Rect(x, y, rw, rh), black);
 	};
-
-	auto crossfade = [&](int num, int den) {
-		int a = std::max(0, std::min(num, den));
-		den = std::max(1, den);
-		if (both_visible) {
-			dst.Blit(0, 0, *snapshot, snapshot->GetRect(), 255 - 255 * a / den);
-		} else {
-			Darken(dst, to_erase ? 32 - 32 * a / den : 32 * a / den);
-		}
-	};
-
-	// Effects moving pixels: with two visible pictures this needs two bitmaps,
-	// so crossfade instead.
-	bool moves_pixels = false;
-	switch (transition_type) {
-	case TransitionScrollUpIn: case TransitionScrollUpOut:
-	case TransitionScrollDownIn: case TransitionScrollDownOut:
-	case TransitionScrollLeftIn: case TransitionScrollLeftOut:
-	case TransitionScrollRightIn: case TransitionScrollRightOut:
-	case TransitionVerticalCombine: case TransitionVerticalDivision:
-	case TransitionHorizontalCombine: case TransitionHorizontalDivision:
-	case TransitionCrossCombine: case TransitionCrossDivision:
-	case TransitionZoomIn: case TransitionZoomOut:
-	case TransitionMosaicIn: case TransitionMosaicOut:
-	case TransitionWaveIn: case TransitionWaveOut:
-		moves_pixels = true;
-		break;
-	default:
-		break;
-	}
-	if (both_visible && moves_pixels) {
-		crossfade(cf + 1, tf);
-		return;
-	}
 
 	switch (transition_type) {
 	case TransitionFadeIn:
-	case TransitionFadeOut:
-		crossfade(cf + 1, total_frames - 2);
+	case TransitionFadeOut: {
+		int den = std::max(1, total_frames - 2);
+		int a = std::max(0, std::min(cf + 1, den));
+		Darken(dst, to_erase ? 32 - 32 * a / den : 32 * a / den);
 		break;
+	}
 	case TransitionRandomBlocks:
 	case TransitionRandomBlocksDown:
 	case TransitionRandomBlocksUp: {
@@ -341,9 +318,7 @@ void Transition::Draw(Bitmap& dst) {
 		int y = dy * (h * cf / tf);
 		if (!to_erase) { x -= dx * w; y -= dy * h; }
 
-		copy_dst();
-		dst.Fill(black);
-		dst.Blit(x, y, *snapshot, snapshot->GetRect(), 255);
+		ShiftRect(dst, 0, 0, w, h, x, y);
 		break;
 	}
 	case TransitionVerticalCombine: case TransitionVerticalDivision:
@@ -361,13 +336,11 @@ void Transition::Draw(Bitmap& dst) {
 
 		if (combine != to_erase) {
 			// The pieces of the picture move
-			copy_dst();
-			dst.Fill(black);
 			for (int y = 0; y < h; y += ph) {
 				for (int x = 0; x < w; x += pw) {
 					int ox = split_x ? (x == 0 ? -dx : dx) : 0;
 					int oy = split_y ? (y == 0 ? -dy : dy) : 0;
-					dst.Blit(x + ox, y + oy, *snapshot, Rect(x, y, pw, ph), 255);
+					ShiftRect(dst, x, y, pw, ph, ox, oy);
 				}
 			}
 		} else {
@@ -385,10 +358,9 @@ void Transition::Draw(Bitmap& dst) {
 	case TransitionZoomIn:
 	case TransitionZoomOut: {
 		const bool out = transition_type == TransitionZoomOut;
-		// Zoomed picture is the black one
 		if (out == to_erase) { dst.Fill(black); break; }
 
-		int z_cf = std::min(out ? tf - cf : cf, total_frames - 2);
+		int z_cf = std::max(0, std::min(out ? tf - cf : cf, total_frames - 2));
 		int length[2] = { w, h };
 		int pos[2], size[2];
 
@@ -407,10 +379,26 @@ void Transition::Draw(Bitmap& dst) {
 				pos[i] += z_cf < std::abs(z_frame) ? (z_frame > 0 ? 1 : 0) * (length[i] - size[i]) - pos[i] :
 					(z_frame > 0 ? length[i] - fixed_pos - fixed_size : -fixed_pos);
 			}
+			pos[i] = std::max(0, std::min(pos[i], length[i] - size[i]));
 		}
 
-		copy_dst();
-		dst.StretchBlit(Rect(0, 0, w, h), *snapshot, Rect(pos[0], pos[1], size[0], size[1]), 255);
+		auto src_x = [&](int x) { return pos[0] + x * size[0] / w; };
+		auto src_y = [&](int y) { return pos[1] + y * size[1] / h; };
+
+		// The loop order makes sure no pixel is overwritten before it is read
+		auto row = [&](int y) {
+			uint16_t* out_line = Line(dst, y);
+			const uint16_t* in_line = Line(dst, src_y(y));
+			if (src_y(y) != y) {
+				for (int x = 0; x < w; ++x) out_line[x] = in_line[src_x(x)];
+				return;
+			}
+			for (int x = 0; x < w && src_x(x) > x; ++x) out_line[x] = in_line[src_x(x)];
+			for (int x = w - 1; x >= 0 && src_x(x) < x; --x) out_line[x] = in_line[src_x(x)];
+		};
+		for (int y = 0; y < h && src_y(y) > y; ++y) row(y);
+		for (int y = h - 1; y >= 0 && src_y(y) < y; --y) row(y);
+		for (int y = 0; y < h; ++y) if (src_y(y) == y) row(y);
 		break;
 	}
 	case TransitionMosaicIn:
@@ -418,22 +406,18 @@ void Transition::Draw(Bitmap& dst) {
 		const bool in = transition_type == TransitionMosaicIn;
 		if (in == to_erase) { dst.Fill(black); break; }
 
-		const int m_size = in ? total_frames - cf : cf + 1;
+		const int m_size = std::max(1, in ? total_frames - cf : cf + 1);
 		const int rand = mosaic_random_offset[m_size - 1];
 		const int off = m_size / 2;
 
-		copy_dst();
-		auto* src_pixels = static_cast<uint8_t*>(snapshot->pixels());
-		auto* dst_pixels = static_cast<uint8_t*>(dst.pixels());
-
-		for (int row = rand; row < h + rand; ++row) {
-			int src_row = std::clamp(((row + off) / m_size) * m_size - off, 0, h - 1);
-			auto* src_line = reinterpret_cast<uint16_t*>(src_pixels + src_row * snapshot->pitch());
-			auto* dst_line = reinterpret_cast<uint16_t*>(dst_pixels + (row - rand) * dst.pitch());
-
-			for (int col = rand; col < w + rand; ++col) {
-				int src_col = std::clamp(((col + off) / m_size) * m_size - off, 0, w - 1);
-				dst_line[col - rand] = src_line[src_col];
+		for (int y = 0, y1; y < h; y = y1) {
+			int cy = ((y + rand + off) / m_size) * m_size - off;
+			y1 = std::min(h, cy + m_size - rand);
+			for (int x = 0, x1; x < w; x = x1) {
+				int cx = ((x + rand + off) / m_size) * m_size - off;
+				x1 = std::min(w, cx + m_size - rand);
+				const uint16_t c = Line(dst, std::clamp(cy, 0, h - 1))[std::clamp(cx, 0, w - 1)];
+				for (int i = y; i < y1; ++i) std::fill(Line(dst, i) + x, Line(dst, i) + x1, c);
 			}
 		}
 		break;
@@ -445,9 +429,10 @@ void Transition::Draw(Bitmap& dst) {
 
 		const int p = in ? total_frames - cf : cf + 1;
 		const double phase = p * 5 * M_PI / tf + M_PI;
-		copy_dst();
-		dst.Fill(black);
-		dst.WaverBlit(0, 0, 1, 1, *snapshot, snapshot->GetRect(), p, phase, Opacity::Opaque());
+		for (int y = 0; y < h; ++y) {
+			int shift = static_cast<int>(2 * p * std::sin(phase + y * 0.1));
+			ShiftRect(dst, 0, y, w, 1, shift, 0);
+		}
 		break;
 	}
 	case TransitionCutIn:
@@ -495,8 +480,7 @@ void Transition::Update() {
 	current_frame++;
 
 	if (!IsActive()) {
-		// Give the memory back as soon as the transition ends
-		snapshot.reset();
+		// Give the memory back as soon as the transition ends because we need itttt
 		std::vector<uint16_t>().swap(random_blocks);
 	}
 }

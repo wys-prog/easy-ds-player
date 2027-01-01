@@ -3,18 +3,22 @@
 #include <malloc.h>
 
 namespace nds {
+  namespace internal {
+    unsigned freeTcmHeap();
+    unsigned totalTcmHeap();
+    unsigned usedTcmHeap();
+  }
+
   unsigned long getUsedHeap (void) {
-    // Octets reellement alloues (baisse apres un free)
-    return (unsigned long)mallinfo().uordblks;
+    return (unsigned long)(getHeapEnd() - getHeapStart()) + internal::usedTcmHeap();
   }
   
   unsigned long getAvailableHeap (void) {
-    // Jamais utilise + blocs liberes reutilisables
-    return (unsigned long)(getHeapLimit() - getHeapEnd()) + mallinfo().fordblks;
+    return (unsigned long)(getHeapLimit() - getHeapEnd()) + internal::freeTcmHeap();
   }
 
   unsigned long getTotalHeap () {
-    return (unsigned long)(getUsedHeap() + getAvailableHeap());
+    return (unsigned long)(getUsedHeap() + getAvailableHeap()) + internal::totalTcmHeap();
   }
 
   void seeHeap (void) {

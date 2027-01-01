@@ -78,7 +78,7 @@ namespace Main_Data {
 void Main_Data::Init() {
 	if (project_path.empty()) {
 		// First use environment variables
-		project_path =
+		project_path = // 02189B14
 			getenv("RPG_TEST_GAME_PATH") ? getenv("RPG_TEST_GAME_PATH") :
 			getenv("RPG_GAME_PATH") ? getenv("RPG_GAME_PATH") :
 			//"fat:/Yume Nikki/";
