@@ -61,13 +61,6 @@ namespace nds {
   void _ndsMainLoop (void) {
     swiWaitForVBlank();
 
-    // Affiche la memoire une fois par seconde (remplace le thread)
-    static int frames = 0;
-    if (++frames >= 60) {
-      frames = 0;
-      iprintf("used %luKB free %luKB\r", getUsedHeap() >> 10, getAvailableHeap() >> 10);
-    }
-
     Instrumentation::FrameScope iframe;
     Player::UpdateInput();
 

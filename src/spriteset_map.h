@@ -29,6 +29,7 @@
 #include "sprite_timer.h"
 #include "system.h"
 #include "tilemap.h"
+#include "types.hpp"
 
 class Game_Character;
 class FileRequestAsync;
@@ -125,10 +126,10 @@ protected:
 	bool need_x_clone = false;
 	bool need_y_clone = false;
 
-	int map_render_ox = 0;
-	int map_render_oy = 0;
-	int map_tiles_x = 0;
-	int map_tiles_y = 0;
+	position map_render_ox = 0;
+	position map_render_oy = 0;
+	position map_tiles_x = 0;
+	position map_tiles_y = 0;
 
 	bool vehicle_loaded[3] = {};
 

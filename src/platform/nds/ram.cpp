@@ -212,34 +212,9 @@ void *tcmAllocate(size_t size) {
   return itcmHeap.allocate(size);
 }
 
-static constexpr unsigned smallVramRegions[] = {
-  0x06890000,
-  0x06894000,
-  0x068A0000,
-};
-
-static constexpr unsigned bigVramRegion = 0x06898000;
-
-void* placeInVram (size_t size) {
-  if (size >= 12*1024 && size <= 16*1024) {
-    if (! nds::isVramBankBusy((void*)smallVramRegions[0])) 
-      return nds::takeVramBank((void*)smallVramRegions[0]);
-    if (! nds::isVramBankBusy((void*)smallVramRegions[1])) 
-      return nds::takeVramBank((void*)smallVramRegions[1]);
-    if (! nds::isVramBankBusy((void*)smallVramRegions[2])) 
-      return nds::takeVramBank((void*)smallVramRegions[2]);
-  } else if (size >= 28*1024 && size <= 32*1024) {
-    if (! nds::isVramBankBusy((void*)bigVramRegion))
-      return nds::takeVramBank((void*)bigVramRegion);
-  }
-
-  return nullptr;
-}
-
 } // namespace
 
 extern "C" void *__wrap_malloc(size_t size) {
-  if (void *p = placeInVram(size)) return p;
   if (void *p = tcmAllocate(size)) return p;
   return __real_malloc(size);
 }
@@ -250,9 +225,6 @@ extern "C" void *__wrap_calloc(size_t count, size_t size) {
     return __real_calloc(count, size);
 
   const size_t total = count * size;
-  if (void *p = placeInVram(total)) {
-    return memset(p, 0, total);
-  }
   if (void *p = tcmAllocate(total))
     return memset(p, 0, total);
   return __real_calloc(count, size);
@@ -289,7 +261,6 @@ extern "C" void *__wrap_realloc(void *ptr, size_t size) {
 }
 
 extern "C" void __wrap_free(void *ptr) {
-#error unimplement this.
   if (TcmHeap *heap = ownerOf(ptr)) {
     IrqLock lock;
     heap->release(ptr);
